@@ -23,7 +23,7 @@ public class CollectionEngine {
     }
 
     // Attempts to collect an ItemStack into the collector's linked storage.
-    // Returns the remaining number of items in the stack, or 0 if fully collected.
+    // Returns true if successful, and the remaining items to collect.
     public CollectorResult processItemStack(ItemStack stack, Location loc) {
         if (stack == null || stack.getType().isAir()) return new CollectorResult(false, 0);
 
@@ -67,7 +67,7 @@ public class CollectionEngine {
                 Map<Integer, ItemStack> leftovers = targetInv.addItem(subStack);
 
                 if (leftovers.isEmpty()) {
-                    // Successfully added the full sub-stack
+                    // Successfully added the full substack
                     totalToMove -= amountToOffer;
                 } else {
                     int remainingInSubStack = leftovers.get(0).getAmount();
@@ -79,9 +79,6 @@ public class CollectionEngine {
                 }
             }
         }
-
-        // 3. Update the original stack amount
-        stack.setAmount(totalToMove);
 
         // Play collection effect
         if (totalToMove < initialAmount) {
