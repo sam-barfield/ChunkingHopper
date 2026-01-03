@@ -12,6 +12,7 @@ public class Collector {
     private final FilterSettings filter;
     private Location linkedChest;
     private int level;
+    private final CollectorStats stats = new CollectorStats();
 
     public Collector(UUID id, UUID owner, Location location) {
         this.id = id;
@@ -51,5 +52,9 @@ public class Collector {
 
     public FilterSettings getFilter() {
         return filter;
+    }
+
+    public CollectorStats getStats() {
+        return stats;
     }
 }

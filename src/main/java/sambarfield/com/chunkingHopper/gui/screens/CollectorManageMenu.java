@@ -39,7 +39,14 @@ public class CollectorManageMenu extends BaseGui {
             gui.setItem(slot++,
                 ItemBuilder.from(Material.HOPPER)
                     .name(plugin.getMessage("manageCollectorName", Placeholder.unparsed("level", collector.getLevel().toString())).decoration(TextDecoration.ITALIC, false))
-                    .lore(plugin.getMessage("manageCollectorLore", Placeholder.unparsed("rate_seconds", "0")))
+                    .lore(plugin.getMessage("manageCollectorLore",
+                            Placeholder.unparsed("rate_second", collector.getStats().getItemsPerSecond().toString()),
+                            Placeholder.unparsed("rate_minute", collector.getStats().getItemsPerMinute().toString())
+                    ))
+                    .lore(plugin.getMessage("manageCollectorLore2",
+                            Placeholder.unparsed("rate_second", collector.getStats().getItemsPerSecond().toString()),
+                            Placeholder.unparsed("rate_minute", collector.getStats().getItemsPerMinute().toString())
+                    ))
                     .asGuiItem(event -> plugin.getGuiManager().openCollectorMenu(player, collector, true)));
         }
     }

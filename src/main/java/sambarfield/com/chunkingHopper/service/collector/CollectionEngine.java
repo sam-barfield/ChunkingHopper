@@ -8,10 +8,7 @@ import sambarfield.com.chunkingHopper.ChunkingHopper;
 import sambarfield.com.chunkingHopper.model.ChunkKey;
 import sambarfield.com.chunkingHopper.model.Collector;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 public class CollectionEngine {
     private final ChunkingHopper plugin;
@@ -38,10 +35,9 @@ public class CollectionEngine {
 
         // Get the true number of items in this stack to support overstacked items.
         int totalToMove = stack.getAmount();
-        int initialAmount = totalToMove;
         int maxStack = stack.getType().getMaxStackSize();
 
-        List<Collector> collectedBy = null;
+        Map<Collector, Integer> contributions = null;
 
         for (Collector collector : collectors) {
             if (totalToMove <= 0) break;
@@ -53,8 +49,7 @@ public class CollectionEngine {
             if (chestLoc == null || !chestLoc.isWorldLoaded()) continue;
             if (!(chestLoc.getBlock().getState() instanceof Container container)) continue;
 
-            if (collectedBy == null) collectedBy = new ArrayList<>();
-            collectedBy.add(collector);
+            int amountBeforeThisCollector = totalToMove;
 
             // Add to target inv
             Inventory targetInv = container.getInventory();
@@ -78,13 +73,24 @@ public class CollectionEngine {
                     break;
                 }
             }
+
+            // Record how much this collector took from the total
+            int takenByThisCollector = amountBeforeThisCollector - totalToMove;
+            if (takenByThisCollector > 0) {
+                if (contributions == null) contributions = new HashMap<>();
+
+                contributions.put(collector, takenByThisCollector);
+            }
         }
 
-        // Play collection effect
-        if (totalToMove < initialAmount) {
-            for (Collector collector : collectedBy) {
+        if (contributions != null) {
+            contributions.forEach((collector, amount) -> {
+                // Record collection amount
+                collector.getStats().add(amount);
+
+                // Play collection effect
                 plugin.getItemManager().getCollectorItem().playCollectionEffect(collector);
-            }
+            });
         }
 
         // Return the collection attempt result
