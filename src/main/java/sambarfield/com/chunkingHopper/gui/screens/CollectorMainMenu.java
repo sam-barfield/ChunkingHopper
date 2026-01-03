@@ -1,0 +1,146 @@
+package sambarfield.com.chunkingHopper.gui.screens;
+
+import dev.triumphteam.gui.builder.item.ItemBuilder;
+import dev.triumphteam.gui.guis.Gui;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.black_ixx.playerpoints.PlayerPoints;
+import org.bukkit.Bukkit;
+import org.bukkit.Material;
+import org.bukkit.Sound;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
+import sambarfield.com.chunkingHopper.ChunkingHopper;
+import sambarfield.com.chunkingHopper.gui.BaseGui;
+import sambarfield.com.chunkingHopper.model.Collector;
+
+public class CollectorMainMenu extends BaseGui {
+
+    public CollectorMainMenu(ChunkingHopper plugin) {
+        super(plugin);
+    }
+
+    @Override
+    public void open(Player player, Collector collector) {
+        Gui gui = Gui.gui()
+                .title(plugin.getMessage("mainMenuTitle"))
+                .rows(4)
+                .disableAllInteractions()
+                .create();
+
+        setupUpgradeButton(gui, player, collector);
+        setupFilterButton(gui, player, collector);
+        setupLinkInfoButton(gui, player, collector);
+        setupVisualiseButton(gui, player, collector);
+        setupLinkerButton(gui, player, collector);
+
+        gui.open(player);
+    }
+
+    // Upgrade Collector Button
+    private void setupUpgradeButton(Gui gui, Player player, Collector collector) {
+        boolean isMax = collector.getLevel() >= 2;
+        int upgradeCost = plugin.getConfigManager().getCollector().getUpgradeCreditCost();
+
+        gui.setItem(10,
+                ItemBuilder.from(isMax ? Material.NETHER_STAR : Material.EMERALD)
+                        .name(plugin.getMessage(isMax ? "upgradeButtonTitleMaxed" : "upgradeButtonTitle"))
+                        .lore(plugin.getMessage("upgradeButtonLore", Placeholder.unparsed("range", isMax ? "3x3 Chunks" : "Current Chunk")),
+                                plugin.getMessage("upgradeButtonLorePrice", Placeholder.unparsed("upgrade_cost", String.valueOf(upgradeCost))))
+                        .asGuiItem(event -> handleUpgrade(player, collector, isMax, upgradeCost)));
+    }
+
+    private void handleUpgrade(Player player, Collector collector, boolean isMax, int cost) {
+        if (isMax) return;
+
+        // Use a service or helper for the actual logic to keep GUI clean
+        if (!Bukkit.getPluginManager().isPluginEnabled("PlayerPoints")) {
+            player.sendMessage(plugin.getMessage("upgradesUnavailablePP"));
+            return;
+        }
+
+        if (!plugin.getConfigManager().getCollector().isAllowUpgrades()) {
+            player.sendMessage(plugin.getMessage("upgradesUnavailableConfig"));
+            return;
+        }
+
+        boolean success = PlayerPoints.getInstance().getAPI().take(player.getUniqueId(), cost);
+        if (!success) {
+            player.sendMessage(plugin.getMessage("upgradeNotEnoughCredits"));
+            return;
+        }
+
+        // Moved the Upgrading and PDC Logic to ItemManager
+        plugin.getItemManager().getCollectorItem().upgradeInWorld(collector);
+
+        player.sendMessage(plugin.getMessage("upgradeSuccess", Placeholder.unparsed("range", "3x3 Chunks")));
+        open(player, collector); // Refresh
+    }
+
+    // Collector Filter Button
+    private void setupFilterButton(Gui gui, Player player, Collector collector) {
+        gui.setItem(12, ItemBuilder.from(Material.HOPPER)
+                .name(plugin.getMessage("itemFilterButton"))
+                .asGuiItem(event -> new CollectorFilterMenu(plugin).open(player, collector)));
+    }
+
+    // Storage Link Status Button
+    private void setupLinkInfoButton(Gui gui, Player player, Collector collector) {
+        // Link Information
+        String chestLocation = collector.getLinkedChest() == null
+                ? "None"
+                : collector.getLinkedChest().getBlockX() + ", " + collector.getLinkedChest().getBlockY() + ", " + collector.getLinkedChest().getBlockZ();
+
+        gui.setItem(14,
+                ItemBuilder.from(Material.CHEST)
+                        .name(plugin.getMessage("linkedStorageButtonTitle", Placeholder.unparsed("storage_location", chestLocation)))
+                        .lore(plugin.getMessage("linkedStorageButtonLore", Placeholder.unparsed("storage_location", chestLocation)))
+                        .asGuiItem());
+    }
+
+    // Visualise Collector Range Button
+    private void setupVisualiseButton(Gui gui, Player player, Collector collector) {
+        gui.setItem(16,
+                ItemBuilder.from(Material.ENDER_EYE)
+                        .name(plugin.getMessage("visualiseRangeButtonTitle"))
+                        .lore(plugin.getMessage("visualiseRangeButtonLore"))
+                        .asGuiItem(event -> {
+                            if (!plugin.getConfigManager().getCollector().isAllowCollectorVisualisation()) {
+                                player.sendMessage(plugin.getMessage("visualiseRangeDisabledInConfig"));
+                                return;
+                            }
+
+                            plugin.getVisualizationService().toggle(player, collector);
+                            player.closeInventory();
+                        })
+        );
+    }
+
+    // Linker Stick Retrieval Button
+    private void setupLinkerButton(Gui gui, Player player, Collector collector) {
+        gui.setItem(31,
+                ItemBuilder.from(Material.STICK)
+                        .name(plugin.getMessage("linkerStickButtonTitle"))
+                        .lore(plugin.getMessage("linkerStickButtonLore"))
+                        .glow(true)
+                        .asGuiItem(event -> {
+                            if (!plugin.getConfigManager().getCollector().isAllowLinkRetrieval()) {
+                                player.sendMessage(plugin.getMessage("linkerRetrievalDisabled"));
+                                return;
+                            }
+
+                            ItemStack linkerStick = plugin.getItemManager().getLinkerItem().create();
+
+                            // Add to inventory and handle leftovers
+                            var leftovers = player.getInventory().addItem(linkerStick);
+
+                            if (leftovers.isEmpty()) {
+                                player.sendMessage(plugin.getMessage("linkerRetrieved"));
+                            } else {
+                                player.sendMessage(plugin.getMessage("linkerRetrievalFailedFullInventory"));
+                            }
+
+                            player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, 1.0f, 1.0f);
+                        })
+        );
+    }
+}

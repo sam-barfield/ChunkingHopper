@@ -1,0 +1,12 @@
+name: ChunkingHopper
+version: '1.0-SNAPSHOT'
+main: sambarfield.com.chunkingHopper.ChunkingHopper
+api-version: '1.21'
+author: zsam.b
+description: Chunk item collection.
+softDepend: [ PlayerPoints, RoseStacker ]
+
+commands:
+  chunkinghopper:
+    description: ChunkingHopper command.
+    permission: chunkinghopper.manage

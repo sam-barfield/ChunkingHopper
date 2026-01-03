@@ -1,0 +1,66 @@
+database:
+  host: "127.0.0.1"
+  port: 3306
+  database: "hopper"
+  username: "hopper"
+  password: "hopper"
+
+collector:
+  allowUpgrades: true
+  upgradeCreditCost: 50000
+  allowCollectorVisualisation: true
+  allowLinkerRetrieval: true
+  collectorItemNameLevel1: "<italic:false><aqua>Chunk Collector (Level 1)"
+  collectorItemNameLevel2: "<italic:false><aqua>Chunk Collector (Level 2)"
+  collectorLinkerName: "<italic:false><gold>Chunk Linker"
+  scannerItemAgeDelayTicks: 20
+  scannerIntervalTicks: 20
+  maxCollectorsPerChunk: 3
+
+messages:
+  noPermission: "<red>You do not have permission to use this command."
+  invalidArguments: "<red>Invalid arguments. Please use /chunkinghopper help for more information."
+  playerNotFound: "<red>Player not found."
+  invalidAmount: "<red>Invalid amount."
+  invalidItemType: "<red>Invalid item type. Use 'collector' or 'linker'."
+  itemGiven: "<gray>Gave <aqua><amount> <item_type></aqua>(s) to <green><player_name></green>."
+  invalidOwner: "<red>You do not own this collector."
+  collectorDataMissing: "<red>Error: Collector data not found in database."
+  maxCollectorsPerChunk: "<red>You can have no more collectors in this chunk."
+
+  linkerToCollector: "<aqua>Collector Selected! <gray>Now right-click a target to link it."
+  linkerSuccess: "<green>Success!</green> <gray>This collector is now linked to the target at <link_location>."
+  linkerInvalidTarget: "<red>Invalid target! <gray>Please click a Chest, Barrel, Dispenser, Dropper or Shulker Box."
+  linkerAdvice: "<gray>Right-click a <aqua>collector</aqua> first to start the linking process."
+
+  mainMenuTitle: "Chunk Collector Settings"
+  upgradeButtonTitle: "<gold>Upgrade to Level 2"
+  upgradeButtonTitleMaxed: "<gold>Max Level"
+  upgradeButtonLore: "<gray>Current range: <aqua><range></aqua>"
+  upgradeButtonLorePrice: "<gray>Cost: <gold><upgrade_cost></gold> credits. <aqua>Click to upgrade.</aqua>"
+  upgradesUnavailablePP: "<red>PlayerPoints is not installed. Upgrades are disabled."
+  upgradesUnavailableConfig: "<red>Upgrades are disabled in the config."
+  upgradeNotEnoughCredits: "<red>Not enough credits."
+  upgradeSuccess: "<gray>Upgraded collector to <green>Level 2</green>. Range increased to <aqua><range></aqua>."
+
+  itemFilterButton: "<aqua>Item Filter"
+  itemFilterMenuTitle: "Filter - <filter_mode>"
+  itemFilterModeButtonTitle: "<gray>Mode: <aqua><filter_mode></aqua>"
+  invalidFilterItem: "<red>You cannot filter collector items."
+  filterIsFull: "<red>The filter is full."
+
+  linkedStorageButtonTitle: "<gray>Linked Storage: <aqua><storage_location></aqua>"
+  linkedStorageButtonLore: "<gray>Target: <aqua><storage_location></aqua>"
+
+  visualiseRangeButtonTitle: "<gray>Visualise Range"
+  visualiseRangeButtonLore: "<gray>Click to toggle visualisation."
+  visualiseRangeDisabledInConfig: "<red>Visualisation is disabled in config."
+  visualiseRangeEnabled: "<gray>Visualisation <green>enabled.</green>"
+  visualiseRangeDisabled: "<gray>Visualisation <red>disabled.</red>"
+
+  linkerStickButtonTitle: "<gray>Get <gold>Linker Stick"
+  linkerStickButtonLore: "<gray>Click to get a <gold>Linker Stick</gold>."
+  linkerRetrievalDisabled: "<red>Linker tool retrieval is disabled in config."
+  linkerRetrieved: "<gray>You received a <gold>Linker Stick</gold>."
+  linkerRetrievalFailedFullInventory: "<red>Your inventory is full, make some room!"
+
