@@ -69,7 +69,7 @@ public class CollectorItem {
             state.update();
         }
 
-        plugin.getSpatialIndex().updateCollectorRange(collector);
+        plugin.getSpatialIndex().updateCollector(collector);
         plugin.getCollectorDao().save(collector);
     }
 

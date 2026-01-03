@@ -2,6 +2,7 @@ package sambarfield.com.chunkingHopper.gui.screens;
 
 import dev.triumphteam.gui.builder.item.ItemBuilder;
 import dev.triumphteam.gui.guis.Gui;
+import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.black_ixx.playerpoints.PlayerPoints;
 import org.bukkit.Bukkit;
@@ -10,6 +11,7 @@ import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import sambarfield.com.chunkingHopper.ChunkingHopper;
+import sambarfield.com.chunkingHopper.config.constants.Permissions;
 import sambarfield.com.chunkingHopper.gui.BaseGui;
 import sambarfield.com.chunkingHopper.model.Collector;
 
@@ -18,20 +20,32 @@ public class CollectorMainMenu extends BaseGui {
     public CollectorMainMenu(ChunkingHopper plugin) {
         super(plugin);
     }
+    private boolean manageMode;
 
-    @Override
-    public void open(Player player, Collector collector) {
+    public void open(Player player, Collector collector, boolean isManage) {
+        manageMode = isManage;
+
         Gui gui = Gui.gui()
                 .title(plugin.getMessage("mainMenuTitle"))
                 .rows(4)
                 .disableAllInteractions()
                 .create();
 
-        setupUpgradeButton(gui, player, collector);
+        if (plugin.getConfigManager().getCollector().isAllowUpgrades()) {
+            setupUpgradeButton(gui, player, collector);
+        }
+
         setupFilterButton(gui, player, collector);
         setupLinkInfoButton(gui, player, collector);
-        setupVisualiseButton(gui, player, collector);
-        setupLinkerButton(gui, player, collector);
+
+        if (manageMode && Permissions.TELEPORT.has(player)) {
+            setupTeleportButton(gui, player, collector);
+        }
+
+        if (!manageMode) {
+            setupVisualiseButton(gui, player, collector);
+            setupLinkerButton(gui, player, collector);
+        }
 
         gui.open(player);
     }
@@ -73,7 +87,7 @@ public class CollectorMainMenu extends BaseGui {
         plugin.getItemManager().getCollectorItem().upgradeInWorld(collector);
 
         player.sendMessage(plugin.getMessage("upgradeSuccess", Placeholder.unparsed("range", "3x3 Chunks")));
-        open(player, collector); // Refresh
+        open(player, collector, manageMode); // Refresh
     }
 
     // Collector Filter Button
@@ -115,9 +129,24 @@ public class CollectorMainMenu extends BaseGui {
         );
     }
 
+    private void setupTeleportButton(Gui gui, Player player, Collector collector) {
+        gui.setItem(16,
+                ItemBuilder.from(Material.ENDER_PEARL)
+                        .name(plugin.getMessage("manageCollectorTeleportName").decoration(TextDecoration.ITALIC, false))
+                        .lore(plugin.getMessage("manageCollectorTeleportLore"))
+                        .asGuiItem(event -> {
+                            player.teleport(collector.getLocation());
+                            player.closeInventory();
+                        })
+        );
+    }
+
     // Linker Stick Retrieval Button
     private void setupLinkerButton(Gui gui, Player player, Collector collector) {
-        gui.setItem(31,
+        // Linker can go into the upgrade slot if upgrades are disabled to keep the interface symmetrical
+        int slot = plugin.getConfigManager().getCollector().isAllowUpgrades() ? 31 : 10;
+
+        gui.setItem(slot,
                 ItemBuilder.from(Material.STICK)
                         .name(plugin.getMessage("linkerStickButtonTitle"))
                         .lore(plugin.getMessage("linkerStickButtonLore"))

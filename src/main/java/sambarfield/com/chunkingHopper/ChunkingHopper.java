@@ -25,7 +25,6 @@ import sambarfield.com.chunkingHopper.tasks.ItemScannerTask;
  *  - soft fail if db connection fails and just stay disabled, cuz need to gen config for first time potentially.
  *  - Permission functionality works check
  *  - helper to update pdc state like PDCHelper.updateState
- *  - manage command so a player can view all their collectors and see info like collection rate
  *  - naming collectors
  *  - filter hoppers
  *  - skyblock integration for boundary checking and allowing island members to acccess collector
@@ -34,9 +33,11 @@ import sambarfield.com.chunkingHopper.tasks.ItemScannerTask;
  *  - add a back button to item filter
  *  - white/black conrete for the filter toggle button, and colour of bottom row glass is white/black too
  *  - change linker stick to a hoe
- *  - hide upgrade button if upgrades are disabled/playerpoints plugin is not installed
  *  - configurable block range for linking chests to collectors
  *  - check worldguard compatibility, trying to place or break a collector and trying to link in a protected area should not be possible
+ *  - items thrown into a collectors chunk are not picked up by item scanner
+ *  - collection effect plays on both collectors in chunk even if only one of them picked up an item.
+ *  - upgrades disabled > manage menu > open collector menu > layout is not symmetrical (but buttons listed are correct)
  */
 public final class ChunkingHopper extends JavaPlugin {
     private DatabaseManager dbManager;

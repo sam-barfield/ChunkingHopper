@@ -17,7 +17,6 @@ public class CollectorFilterMenu extends BaseGui {
         super(plugin);
     }
 
-    @Override
     public void open(Player player, Collector collector) {
         String mode = collector.getFilter().isWhitelist() ? "Whitelist" : "Blacklist";
 

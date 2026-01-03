@@ -17,9 +17,13 @@ public class SpatialIndex {
     private final Map<ChunkKey, Set<Collector>> chunkIndex = new ConcurrentHashMap<>();
     // Collector UUID -> Collector (for PDC lookup)
     private final Map<UUID, Collector> idIndex = new ConcurrentHashMap<>();
+    // Player UUID -> Collectors
+    private final Map<UUID, Set<Collector>> playerIndex = new ConcurrentHashMap<>();
 
     public void register(Collector collector) {
         idIndex.put(collector.getId(), collector);
+        playerIndex.computeIfAbsent(collector.getOwner(), k -> Collections.newSetFromMap(new ConcurrentHashMap<>()))
+                .add(collector);
         // Map to 1x1 or 3x3 chunks
         updateChunkMapping(collector, true);
     }
@@ -53,7 +57,16 @@ public class SpatialIndex {
 
     public void unregister(Collector collector) {
         // Remove collector from indexes
-        chunkIndex.remove(collector.getId());
+        idIndex.remove(collector.getId());
+
+        // Remove collector from the player index
+        Set<Collector> playerCollectors = playerIndex.get(collector.getOwner());
+        if (playerCollectors != null) {
+            playerCollectors.remove(collector);
+            if (playerCollectors.isEmpty()) playerIndex.remove(collector.getOwner());
+        }
+
+        // Remove from chunk index
         updateChunkMapping(collector, false);
     }
 
@@ -65,11 +78,16 @@ public class SpatialIndex {
         return idIndex.size();
     }
 
+    public Set<Collector> getByPlayer(UUID playerUuid) {
+        return playerIndex.getOrDefault(playerUuid, Collections.emptySet());
+    }
+
     public Set<Collector> getCollectorsInChunk(ChunkKey key) {
         return chunkIndex.getOrDefault(key, Collections.emptySet());
     }
 
-    public void updateCollectorRange(Collector collector) {
+    // Re-register a collector to update its values in the index
+    public void updateCollector(Collector collector) {
         unregister(collector);
         register(collector);
     }

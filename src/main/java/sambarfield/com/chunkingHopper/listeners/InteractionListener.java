@@ -58,7 +58,7 @@ public class InteractionListener implements Listener {
                     Collector collector = plugin.getSpatialIndex().getById(id);
                     if (collector != null) {
                         if (collector.getOwner().equals(player.getUniqueId()) || Permissions.MANAGE.has(player)) {
-                            plugin.getGuiManager().openCollectorMenu(player, collector);
+                            plugin.getGuiManager().openCollectorMenu(player, collector, false);
                         } else {
                             player.sendMessage(plugin.getMessage("invalidOwner"));
                         }

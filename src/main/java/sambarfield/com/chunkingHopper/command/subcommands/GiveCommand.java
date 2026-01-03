@@ -14,11 +14,13 @@ import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import sambarfield.com.chunkingHopper.ChunkingHopper;
+import sambarfield.com.chunkingHopper.config.constants.Permissions;
 
 public class GiveCommand {
 
     public static LiteralArgumentBuilder<CommandSourceStack> createCommand(ChunkingHopper plugin) {
         return Commands.literal("give")
+                .requires(sender -> Permissions.GIVE.has(sender.getSender()))
                 .then(Commands.argument("player", ArgumentTypes.player())
                         .then(Commands.argument("item", StringArgumentType.word())
                                 .suggests((ctx, builder) -> {
@@ -46,13 +48,13 @@ public class GiveCommand {
             else if (itemType.equals("linker")) item = plugin.getItemManager().getLinkerItem().create();
             else {
                 ctx.getSource().getSender().sendMessage(plugin.getMessage("invalidItemType"));
-                return Command.SINGLE_SUCCESS;
+                return 0;
             }
 
             if (amount != null && amount <= 64 && amount >= 1) item.setAmount(amount);
             else {
                 ctx.getSource().getSender().sendMessage(plugin.getMessage("invalidAmount"));
-                return Command.SINGLE_SUCCESS;
+                return 0;
             }
 
             target.getInventory().addItem(item);
@@ -65,7 +67,7 @@ public class GiveCommand {
             return Command.SINGLE_SUCCESS;
         } catch (CommandSyntaxException e) {
             ctx.getSource().getSender().sendMessage(plugin.getMessage("playerNotFound"));
-            return Command.SINGLE_SUCCESS;
+            return 0;
         }
     }
 }

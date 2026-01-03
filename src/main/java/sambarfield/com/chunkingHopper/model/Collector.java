@@ -41,7 +41,7 @@ public class Collector {
         this.linkedChest = linkedChest;
     }
 
-    public int getLevel() {
+    public Integer getLevel() {
         return level;
     }
 

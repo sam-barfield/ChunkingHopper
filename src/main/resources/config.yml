@@ -19,6 +19,7 @@ collector:
 
 messages:
   noPermission: "<red>You do not have permission to use this command."
+  playerOnlyCommand: "<red>This command can only be used by players."
   invalidArguments: "<red>Invalid arguments. Please use /chunkinghopper help for more information."
   playerNotFound: "<red>Player not found."
   invalidAmount: "<red>Invalid amount."
@@ -63,4 +64,10 @@ messages:
   linkerRetrievalDisabled: "<red>Linker tool retrieval is disabled in config."
   linkerRetrieved: "<gray>You received a <gold>Linker Stick</gold>."
   linkerRetrievalFailedFullInventory: "<red>Your inventory is full, make some room!"
+
+  manageMenuTitle: "<dark_gray><player_name> - Manage"
+  manageCollectorName: "<aqua>Collector Level - <level>"
+  manageCollectorLore: "<blue>Rate: <aqua><rate_seconds></aqua> item/s"
+  manageCollectorTeleportName: "<aqua>Teleport"
+  manageCollectorTeleportLore: "<blue>Teleport to this collector."
 

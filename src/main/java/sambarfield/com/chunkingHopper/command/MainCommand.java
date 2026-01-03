@@ -6,15 +6,15 @@ import io.papermc.paper.command.brigadier.Commands;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import sambarfield.com.chunkingHopper.ChunkingHopper;
 import sambarfield.com.chunkingHopper.command.subcommands.GiveCommand;
+import sambarfield.com.chunkingHopper.command.subcommands.ManageCommand;
 import sambarfield.com.chunkingHopper.command.subcommands.ReloadCommand;
-import sambarfield.com.chunkingHopper.config.constants.Permissions;
 
 public class MainCommand {
     public static void registerCommands(ChunkingHopper plugin) {
         LiteralCommandNode<CommandSourceStack> buildCommand = Commands.literal("chunkinghopper")
-                .requires(sender -> Permissions.MANAGE.has(sender.getSender()))
                 .then(GiveCommand.createCommand(plugin))
                 .then(ReloadCommand.createCommand(plugin))
+                .then(ManageCommand.createCommand(plugin))
                 .build();
 
         plugin.getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS,

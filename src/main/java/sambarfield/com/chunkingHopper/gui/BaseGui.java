@@ -10,6 +10,4 @@ public abstract class BaseGui {
     public BaseGui(ChunkingHopper plugin) {
         this.plugin = plugin;
     }
-
-    public abstract void open(Player player, Collector collector);
 }
