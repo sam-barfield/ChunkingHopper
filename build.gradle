@@ -14,7 +14,11 @@ repositories {
         url = "https://repo.papermc.io/repository/maven-public/"
     }
     maven {
-        url = 'https://repo.rosewooddev.io/repository/public/'
+        url = "https://repo.rosewooddev.io/repository/public/"
+    }
+    maven {
+        name = "mvn-wesjd-net"
+        url = "https://mvn.wesjd.net/"
     }
 }
 
@@ -24,6 +28,7 @@ dependencies {
     implementation("dev.triumphteam:triumph-gui:3.1.13")
     compileOnly('org.black_ixx:playerpoints:3.3.3')
     compileOnly('dev.rosewood:rosestacker:1.5.37')
+    implementation("net.wesjd:anvilgui:1.10.11-SNAPSHOT")
 }
 
 tasks {

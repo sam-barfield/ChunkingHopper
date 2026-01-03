@@ -63,7 +63,8 @@ public class DatabaseManager {
                 "chest_world VARCHAR(64), chest_x INT, chest_y INT, chest_z INT, " +
                 "level INT, " +
                 "whitelist BOOLEAN, " +
-                "filter_items LONGBLOB)";
+                "filter_items LONGBLOB," +
+                "name VARCHAR(64))";
 
         try (Connection conn = dataSource.getConnection(); Statement stmt = conn.createStatement()) {
             stmt.execute(sql);

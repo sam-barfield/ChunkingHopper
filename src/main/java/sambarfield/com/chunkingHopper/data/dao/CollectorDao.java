@@ -21,7 +21,7 @@ public class CollectorDao {
     }
 
     public void save(Collector collector) {
-        String sql = "REPLACE INTO collectors (uuid, owner, world, x, y, z, chest_world, chest_x, chest_y, chest_z, level, whitelist, filter_items) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        String sql = "REPLACE INTO collectors (uuid, owner, world, x, y, z, chest_world, chest_x, chest_y, chest_z, level, whitelist, filter_items, name) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         try (Connection conn = plugin.getDbManager().getConnection(); PreparedStatement pstmt = conn.prepareStatement(sql)) {
             pstmt.setString(1, collector.getId().toString());
@@ -50,6 +50,8 @@ public class CollectorDao {
             // Serialization of filter items
             byte[] filterBytes = ItemStack.serializeItemsAsBytes(collector.getFilter().getItems());
             pstmt.setBytes(13, filterBytes);
+
+            pstmt.setString(14, collector.getName());
 
             pstmt.executeUpdate();
         } catch (SQLException e) {
@@ -85,6 +87,9 @@ public class CollectorDao {
                         collector.setLinkedChest(new Location(cWorld, rs.getInt("chest_x"), rs.getInt("chest_y"), rs.getInt("chest_z")));
                     }
                 }
+
+                collector.setName(rs.getString("name"));
+
                 list.add(collector);
             }
         } catch (SQLException e) {

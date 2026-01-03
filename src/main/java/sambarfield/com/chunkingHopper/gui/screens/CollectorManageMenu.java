@@ -38,15 +38,24 @@ public class CollectorManageMenu extends BaseGui {
         for (Collector collector : playerCollectors) {
             gui.setItem(slot++,
                 ItemBuilder.from(Material.HOPPER)
-                    .name(plugin.getMessage("manageCollectorName", Placeholder.unparsed("level", collector.getLevel().toString())).decoration(TextDecoration.ITALIC, false))
-                    .lore(plugin.getMessage("manageCollectorLore",
+                    .name(plugin.getMessage("manageCollectorName", Placeholder.unparsed("collector_name", collector.getName())).decoration(TextDecoration.ITALIC, false))
+                    .lore(
+                        plugin.getMessage("manageCollectorLore",
                             Placeholder.unparsed("rate_second", collector.getStats().getItemsPerSecond().toString()),
-                            Placeholder.unparsed("rate_minute", collector.getStats().getItemsPerMinute().toString())
-                    ))
-                    .lore(plugin.getMessage("manageCollectorLore2",
+                            Placeholder.unparsed("rate_minute", collector.getStats().getItemsPerMinute().toString()),
+                            Placeholder.unparsed("level", collector.getLevel().toString())
+                        ),
+                        plugin.getMessage("manageCollectorLore2",
                             Placeholder.unparsed("rate_second", collector.getStats().getItemsPerSecond().toString()),
-                            Placeholder.unparsed("rate_minute", collector.getStats().getItemsPerMinute().toString())
-                    ))
+                            Placeholder.unparsed("rate_minute", collector.getStats().getItemsPerMinute().toString()),
+                                Placeholder.unparsed("level", collector.getLevel().toString())
+                        ),
+                        plugin.getMessage("manageCollectorLore3",
+                            Placeholder.unparsed("rate_second", collector.getStats().getItemsPerSecond().toString()),
+                            Placeholder.unparsed("rate_minute", collector.getStats().getItemsPerMinute().toString()),
+                                Placeholder.unparsed("level", collector.getLevel().toString())
+                        )
+                    )
                     .asGuiItem(event -> plugin.getGuiManager().openCollectorMenu(player, collector, true)));
         }
     }

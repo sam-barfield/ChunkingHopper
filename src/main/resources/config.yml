@@ -10,14 +10,14 @@ collector:
   upgradeCreditCost: 50000
   allowCollectorVisualisation: true
   allowLinkerRetrieval: true
-  collectorItemNameLevel1: "<italic:false><aqua>Chunk Collector (Level 1)"
-  collectorItemNameLevel2: "<italic:false><aqua>Chunk Collector (Level 2)"
-  collectorLinkerName: "<italic:false><gold>Chunk Linker"
   scannerItemAgeDelayTicks: 20
   scannerIntervalTicks: 20
   maxCollectorsPerChunk: 3
 
 messages:
+  collectorItemName: "<italic:false><dark_gray>Chunk Collector (Level <level>)"
+  collectorLinkerName: "<italic:false><gold>Chunk Linker"
+
   noPermission: "<red>You do not have permission to use this command."
   playerOnlyCommand: "<red>This command can only be used by players."
   invalidArguments: "<red>Invalid arguments. Please use /chunkinghopper help for more information."
@@ -34,7 +34,7 @@ messages:
   linkerInvalidTarget: "<red>Invalid target! <gray>Please click a Chest, Barrel, Dispenser, Dropper or Shulker Box."
   linkerAdvice: "<gray>Right-click a <aqua>collector</aqua> first to start the linking process."
 
-  mainMenuTitle: "Chunk Collector Settings"
+  mainMenuTitle: "<collector_name> - Settings"
   upgradeButtonTitle: "<gold>Upgrade to Level 2"
   upgradeButtonTitleMaxed: "<gold>Max Level"
   upgradeButtonLore: "<gray>Current range: <aqua><range></aqua>"
@@ -65,10 +65,15 @@ messages:
   linkerRetrieved: "<gray>You received a <gold>Linker Stick</gold>."
   linkerRetrievalFailedFullInventory: "<red>Your inventory is full, make some room!"
 
+  renameButtonTitle: "<gray>Rename Collector"
+  renameButtonLore: "<gray>Current: <aqua><collector_name></aqua>"
+  renameSuccess: "<gray>Collector renamed to <aqua><new_name></aqua>."
+
   manageMenuTitle: "<dark_gray><player_name> - Manage"
-  manageCollectorName: "<aqua>Collector Level - <level>"
-  manageCollectorLore: "<blue>Rate: <aqua><rate_second></aqua> item/s."
-  manageCollectorLore2: "<blue>Rate: <aqua><rate_minute></aqua> item/min."
+  manageCollectorName: "<aqua><collector_name>"
+  manageCollectorLore: "<blue>Level: <aqua><level></aqua>"
+  manageCollectorLore2: "<blue>Rate: <aqua><rate_second></aqua> item/s."
+  manageCollectorLore3: "<blue>Rate: <aqua><rate_minute></aqua> item/min."
   manageCollectorTeleportName: "<aqua>Teleport"
   manageCollectorTeleportLore: "<blue>Teleport to this collector."
 

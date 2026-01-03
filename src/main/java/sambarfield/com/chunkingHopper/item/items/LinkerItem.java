@@ -1,7 +1,5 @@
 package sambarfield.com.chunkingHopper.item.items;
 
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.enchantments.Enchantment;
@@ -28,8 +26,7 @@ public class LinkerItem {
         ItemStack item = new ItemStack(Material.STICK);
         ItemMeta meta = item.getItemMeta();
 
-        Component linkerName = MiniMessage.miniMessage().deserialize(plugin.getConfigManager().getCollector().getCollectorLinkerName());
-        meta.displayName(linkerName);
+        meta.displayName(plugin.getMessage("collectorLinkerName"));
 
         meta.getPersistentDataContainer().set(linkerKey, PersistentDataType.BYTE, (byte) 1);
         meta.getPersistentDataContainer().set(uniqueIdKey, PersistentDataType.STRING, UUID.randomUUID().toString());

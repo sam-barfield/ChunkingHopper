@@ -8,6 +8,7 @@ import java.util.UUID;
 public class Collector {
     private final UUID id;
     private final UUID owner;
+    private String name = "Collector";
     private final Location location;
     private final FilterSettings filter;
     private Location linkedChest;
@@ -56,5 +57,13 @@ public class Collector {
 
     public CollectorStats getStats() {
         return stats;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
     }
 }

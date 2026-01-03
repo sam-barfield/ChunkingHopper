@@ -1,8 +1,7 @@
 package sambarfield.com.chunkingHopper.item.items;
 
-import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
-import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.block.TileState;
@@ -25,11 +24,11 @@ public class CollectorItem {
         this.collectorIdKey = new NamespacedKey(plugin, "collector_uuid");
     }
 
-    public ItemStack create(int level) {
+    public ItemStack create(Integer level) {
         ItemStack item = new ItemStack(Material.HOPPER);
         ItemMeta meta = item.getItemMeta();
 
-        meta.displayName(getName(level));
+        meta.displayName(plugin.getMessage("collectorItemName", Placeholder.unparsed("level", level.toString())).decoration(TextDecoration.ITALIC, false));
         meta.getPersistentDataContainer().set(collectorKey, PersistentDataType.BYTE, (byte) 1);
         meta.getPersistentDataContainer().set(levelKey, PersistentDataType.INTEGER, level);
 
@@ -48,14 +47,6 @@ public class CollectorItem {
                 .getOrDefault(levelKey, PersistentDataType.INTEGER, 1);
     }
 
-    public Component getName(int level) {
-        String rawName = (level == 2)
-                ? plugin.getConfigManager().getCollector().getCollectorItemNameLevel2()
-                : plugin.getConfigManager().getCollector().getCollectorItemNameLevel1();
-
-        return MiniMessage.miniMessage().deserialize(rawName).decoration(TextDecoration.ITALIC, false);
-    }
-
     public void upgradeInWorld(Collector collector) {
         collector.setLevel(2);
         Block block = collector.getLocation().getBlock();
@@ -64,7 +55,7 @@ public class CollectorItem {
         if (block.getState() instanceof TileState state) {
             state.getPersistentDataContainer().set(levelKey, PersistentDataType.INTEGER, 2);
             if (state instanceof Nameable nameable) {
-                nameable.customName(getName(2));
+                nameable.customName(plugin.getMessage("collectorItemName", Placeholder.unparsed("level", collector.getLevel().toString())).decoration(TextDecoration.ITALIC, false));
             }
             state.update();
         }

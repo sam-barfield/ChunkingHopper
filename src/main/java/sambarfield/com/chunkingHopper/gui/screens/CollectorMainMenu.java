@@ -4,6 +4,7 @@ import dev.triumphteam.gui.builder.item.ItemBuilder;
 import dev.triumphteam.gui.guis.Gui;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import net.wesjd.anvilgui.AnvilGUI;
 import org.black_ixx.playerpoints.PlayerPoints;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -14,6 +15,9 @@ import sambarfield.com.chunkingHopper.ChunkingHopper;
 import sambarfield.com.chunkingHopper.config.constants.Permissions;
 import sambarfield.com.chunkingHopper.gui.BaseGui;
 import sambarfield.com.chunkingHopper.model.Collector;
+
+import java.util.Collections;
+import java.util.List;
 
 public class CollectorMainMenu extends BaseGui {
 
@@ -26,7 +30,7 @@ public class CollectorMainMenu extends BaseGui {
         manageMode = isManage;
 
         Gui gui = Gui.gui()
-                .title(plugin.getMessage("mainMenuTitle"))
+                .title(plugin.getMessage("mainMenuTitle", Placeholder.unparsed("collector_name", collector.getName())))
                 .rows(4)
                 .disableAllInteractions()
                 .create();
@@ -47,7 +51,35 @@ public class CollectorMainMenu extends BaseGui {
             setupLinkerButton(gui, player, collector);
         }
 
+        setupNameCollectorButton(gui, player, collector);
+
         gui.open(player);
+    }
+
+    private void setupNameCollectorButton(Gui gui, Player player, Collector collector) {
+        gui.setItem(19,
+            ItemBuilder.from(Material.NAME_TAG)
+                    .name(plugin.getMessage("renameButtonTitle").decoration(TextDecoration.ITALIC, false))
+                    .lore(plugin.getMessage("renameButtonLore", Placeholder.unparsed("collector_name", collector.getName())))
+                    .asGuiItem(event -> new AnvilGUI.Builder()
+                            .onClose(stateSnapshot -> gui.open(player))
+                            .onClick((slot, stateSnapshot) -> {
+                                if (slot == AnvilGUI.Slot.OUTPUT) {
+                                    collector.setName(stateSnapshot.getText());
+
+                                    // Save & update index
+                                    plugin.getCollectorDao().save(collector);
+                                    plugin.getSpatialIndex().updateCollector(collector);
+
+                                    player.sendMessage(plugin.getMessage("renameSuccess", Placeholder.unparsed("new_name", stateSnapshot.getText())));
+                                    return List.of(AnvilGUI.ResponseAction.close());
+                                }
+                                return Collections.emptyList();
+                            })
+                            .text(collector.getName())
+                            .title("Rename Collector")
+                            .plugin(plugin)
+                            .open(player)));
     }
 
     // Upgrade Collector Button
