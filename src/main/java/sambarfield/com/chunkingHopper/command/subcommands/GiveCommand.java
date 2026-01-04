@@ -23,25 +23,26 @@ public class GiveCommand {
                 .requires(sender -> Permissions.GIVE.has(sender.getSender()))
                 .then(Commands.argument("player", ArgumentTypes.player())
                         .then(Commands.argument("item", StringArgumentType.word())
+                                .executes(ctx -> runGiveCommand(ctx, plugin, 1))
                                 .suggests((ctx, builder) -> {
                                     builder.suggest("collector");
                                     builder.suggest("linker");
                                     return builder.buildFuture();
                                 })
                                 .then(Commands.argument("amount", IntegerArgumentType.integer())
-                                        .executes(ctx -> runGiveCommand(ctx, plugin))
+                                        .executes(ctx -> runGiveCommand(ctx, plugin, null))
                                 )
                         )
                 );
     }
 
-    private static int runGiveCommand(CommandContext<CommandSourceStack> ctx, ChunkingHopper plugin) {
+    private static int runGiveCommand(CommandContext<CommandSourceStack> ctx, ChunkingHopper plugin, Integer amountArg) {
         try {
             final PlayerSelectorArgumentResolver targetResolver = ctx.getArgument("player", PlayerSelectorArgumentResolver.class);
             final Player target = targetResolver.resolve(ctx.getSource()).getFirst();
 
             String itemType = ctx.getArgument("item", String.class);
-            Integer amount = ctx.getArgument("amount", Integer.class);
+            Integer amount = amountArg == null ? ctx.getArgument("amount", Integer.class) : amountArg;
 
             ItemStack item;
             if (itemType.equals("collector")) item = plugin.getItemManager().getCollectorItem().create(1);
