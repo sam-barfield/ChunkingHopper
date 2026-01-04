@@ -71,9 +71,10 @@ messages:
 
   manageMenuTitle: "<dark_gray><player_name> - Manage"
   manageCollectorName: "<aqua><collector_name>"
-  manageCollectorLore: "<blue>Level: <aqua><level></aqua>"
-  manageCollectorLore2: "<blue>Rate: <aqua><rate_second></aqua> item/s."
-  manageCollectorLore3: "<blue>Rate: <aqua><rate_minute></aqua> item/min."
+  manageCollectorLore: "<italic:false><gray>Level: <aqua><level></aqua>"
+  manageCollectorLore2: "<italic:false><gray>Rate: <aqua><rate_second></aqua> item/s."
+  manageCollectorLore3: "<italic:false><gray>Rate: <aqua><rate_minute></aqua> item/min."
+  manageCollectorLore4: "<italic:false><gray>Location: <aqua><location></aqua>"
   manageCollectorTeleportName: "<aqua>Teleport"
   manageCollectorTeleportLore: "<blue>Teleport to this collector."
 
