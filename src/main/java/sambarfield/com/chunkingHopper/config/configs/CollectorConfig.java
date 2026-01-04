@@ -11,6 +11,7 @@ public class CollectorConfig {
     private int scannerIntervalTicks;
     private int maxCollectorsPerChunk;
     private int visualisationTaskTicks;
+    private int defaultCollectorsLimit;
 
     public CollectorConfig(ConfigurationSection section) {
         if (section == null) return;
@@ -22,6 +23,7 @@ public class CollectorConfig {
         scannerIntervalTicks = section.getInt("scannerIntervalTicks");
         maxCollectorsPerChunk = section.getInt("maxCollectorsPerChunk");
         visualisationTaskTicks = section.getInt("visualisationTaskTicks");
+        defaultCollectorsLimit = section.getInt("defaultCollectorsLimit");
     }
 
     public boolean isAllowUpgrades() {
@@ -54,5 +56,9 @@ public class CollectorConfig {
 
     public int getVisualisationTaskTicks() {
         return visualisationTaskTicks;
+    }
+
+    public int getDefaultCollectorsLimit() {
+        return defaultCollectorsLimit;
     }
 }

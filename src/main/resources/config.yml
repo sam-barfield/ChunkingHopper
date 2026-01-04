@@ -14,6 +14,7 @@ collector:
   scannerIntervalTicks: 20
   maxCollectorsPerChunk: 3
   visualisationTaskTicks: 10
+  defaultCollectorsLimit: 12
 
 messages:
   collectorItemName: "<italic:false><dark_gray>Chunk Collector (Level <level>)"
@@ -33,6 +34,7 @@ messages:
   invalidOwner: "<red>You do not own this collector."
   collectorDataMissing: "<red>Error: Collector data not found in database."
   maxCollectorsPerChunk: "<red>You can have no more collectors in this chunk."
+  maxCollectorsPerPlayer: "<red>You have reached your limit on collectors."
 
   linkerToCollector: "<aqua>Collector Selected! <gray>Now right-click a target to link it."
   linkerSuccess: "<green>Success!</green> <gray>This collector is now linked to the target at <link_location>."

@@ -33,6 +33,16 @@ public class BlockHandlerListener implements Listener {
             return;
         }
 
+        int playerCollectors = plugin.getCollectorIndex().getByPlayer(event.getPlayer().getUniqueId()).size();
+        int defaultLimit = plugin.getConfigManager().getCollector().getDefaultCollectorsLimit();
+        int permissableLimit = Permissions.MAX_COLLECTORS.getLimit(event.getPlayer(), defaultLimit);
+
+        if (playerCollectors >= permissableLimit) {
+            event.setCancelled(true);
+            event.getPlayer().sendMessage(plugin.getMessage("maxCollectorsPerPlayer"));
+            return;
+        }
+
         UUID id = UUID.randomUUID();
         Collector collector = new Collector(id, event.getPlayer().getUniqueId(), event.getBlockPlaced().getLocation());
 
