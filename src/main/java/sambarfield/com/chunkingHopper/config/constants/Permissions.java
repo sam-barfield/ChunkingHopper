@@ -7,7 +7,7 @@ public enum Permissions {
     GIVE("chunkinghopper.give"),
     RELOAD("chunkinghopper.reload"),
     TELEPORT("chunkinghopper.teleport"),
-    ADMIN("chunkinghopper.admin");
+    MANAGER_OTHERS("chunkinghopper.manage_others");
 
     private final String node;
 

@@ -18,7 +18,7 @@ public class ManageCommand {
         return Commands.literal("manage")
                 .requires(sender -> Permissions.MANAGE.has(sender.getSender()))
                 .then(Commands.argument("player", ArgumentTypes.player())
-                    .requires(sender -> Permissions.ADMIN.has(sender.getSender()))
+                    .requires(sender -> Permissions.MANAGER_OTHERS.has(sender.getSender()))
                     .executes(ctx -> runManageForPlayerCommand(ctx, plugin)
                 ))
                 .executes(ctx -> runManageCommand(ctx, plugin));
@@ -30,7 +30,7 @@ public class ManageCommand {
             return 0;
         }
 
-        plugin.getGuiManager().openCollectorManagerMenu(player);
+        plugin.getGuiManager().openManageMenu(player);
         return Command.SINGLE_SUCCESS;
     }
 
@@ -45,7 +45,7 @@ public class ManageCommand {
             final PlayerSelectorArgumentResolver targetResolver = ctx.getArgument("player", PlayerSelectorArgumentResolver.class);
             final Player target = targetResolver.resolve(ctx.getSource()).getFirst();
 
-            plugin.getGuiManager().openCollectorManagerMenu(target);
+            plugin.getGuiManager().openManageMenu(player, target);
 
             return Command.SINGLE_SUCCESS;
         } catch (CommandSyntaxException e) {

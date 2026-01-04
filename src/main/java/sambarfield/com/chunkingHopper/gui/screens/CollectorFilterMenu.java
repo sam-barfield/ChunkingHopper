@@ -12,6 +12,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import sambarfield.com.chunkingHopper.ChunkingHopper;
 import sambarfield.com.chunkingHopper.gui.BaseGui;
+import sambarfield.com.chunkingHopper.gui.GuiContext;
 import sambarfield.com.chunkingHopper.model.Collector;
 
 public class CollectorFilterMenu extends BaseGui {
@@ -20,8 +21,8 @@ public class CollectorFilterMenu extends BaseGui {
         super(plugin);
     }
 
-    public void open(Player player, Collector collector, boolean isManage) {
-        String mode = collector.getFilter().isWhitelist() ? "Whitelist" : "Blacklist";
+    public void open(GuiContext ctx) {
+        String mode = ctx.collector().getFilter().isWhitelist() ? "Whitelist" : "Blacklist";
 
         Gui gui = Gui.gui()
                 .title(plugin.getMessage("itemFilterMenuTitle", Placeholder.unparsed("filter_mode", mode)))
@@ -29,30 +30,30 @@ public class CollectorFilterMenu extends BaseGui {
                 .disableAllInteractions()
                 .create();
 
-        refreshItems(gui, collector);
+        refreshItems(gui, ctx.collector());
 
         // Control Row
-        GuiItem fillerItem = collector.getFilter().isWhitelist()
+        GuiItem fillerItem = ctx.collector().getFilter().isWhitelist()
                 ? ItemBuilder.from(Material.WHITE_STAINED_GLASS_PANE).name(Component.empty()).asGuiItem()
                 : ItemBuilder.from(Material.BLACK_STAINED_GLASS_PANE).name(Component.empty()).asGuiItem();
 
         gui.getFiller().fillBottom(fillerItem);
 
         // Toggle Mode
-        gui.setItem(6, 5, ItemBuilder.from(collector.getFilter().isWhitelist() ? Material.WHITE_CONCRETE : Material.BLACK_CONCRETE)
+        gui.setItem(6, 5, ItemBuilder.from(ctx.collector().getFilter().isWhitelist() ? Material.WHITE_CONCRETE : Material.BLACK_CONCRETE)
                 .name(plugin.getMessage("itemFilterModeButtonTitle", Placeholder.unparsed("filter_mode", mode)))
                 .asGuiItem(event -> {
-                    collector.getFilter().setWhitelist(!collector.getFilter().isWhitelist());
-                    plugin.getCollectorDao().save(collector);
+                    ctx.collector().getFilter().setWhitelist(!ctx.collector().getFilter().isWhitelist());
+                    plugin.getCollectorDao().save(ctx.collector());
                     // Since we expect the title to change, we need to reopen the gui
-                    open(player, collector, isManage);
+                    open(ctx);
                 }));
 
         // Back Button
         gui.setItem(6, 2, ItemBuilder.from(Material.PAPER)
                 .name(Component.text("Back").color(NamedTextColor.WHITE).decoration(TextDecoration.ITALIC, false))
                 .lore(Component.text("Go back to menu").color(NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false))
-                .asGuiItem(event -> plugin.getGuiManager().openCollectorMenu(player, collector, isManage))
+                .asGuiItem(event -> plugin.getGuiManager().goBack(ctx.viewer()))
         );
 
         // Handle Player Inventory Clicks
@@ -64,10 +65,10 @@ public class CollectorFilterMenu extends BaseGui {
             ItemStack clicked = event.getCurrentItem();
             if (clicked == null || clicked.getType().isAir()) return;
 
-            addFilterItem(player, collector, clicked, gui);
+            addFilterItem(ctx.viewer(), ctx.collector(), clicked, gui);
         });
 
-        gui.open(player);
+        gui.open(ctx.viewer());
     }
 
     private void addFilterItem(Player player, Collector collector, ItemStack item, Gui gui) {

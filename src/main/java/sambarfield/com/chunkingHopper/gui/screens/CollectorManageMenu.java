@@ -10,9 +10,9 @@ import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.Material;
-import org.bukkit.entity.Player;
 import sambarfield.com.chunkingHopper.ChunkingHopper;
 import sambarfield.com.chunkingHopper.gui.BaseGui;
+import sambarfield.com.chunkingHopper.gui.GuiContext;
 import sambarfield.com.chunkingHopper.model.Collector;
 
 import java.util.Set;
@@ -23,18 +23,18 @@ public class CollectorManageMenu extends BaseGui {
         super(plugin);
     }
 
-    public void open(Player player) {
+    public void open(GuiContext ctx) {
         PaginatedGui gui = Gui.paginated()
-                .title(plugin.getMessage("manageMenuTitle", Placeholder.unparsed("player_name", player.getName())))
+                .title(plugin.getMessage("manageMenuTitle", Placeholder.unparsed("player_name", ctx.target().getName())))
                 .rows(6)
                 .pageSize(45)
                 .disableAllInteractions()
                 .create();
 
-        addPlayerCollectors(gui, player);
+        addPlayerCollectors(gui, ctx);
         addNavigation(gui);
 
-        gui.open(player);
+        gui.open(ctx.viewer());
     }
 
     private void addNavigation(PaginatedGui gui) {
@@ -75,11 +75,11 @@ public class CollectorManageMenu extends BaseGui {
                 }));
     }
 
-    private void addPlayerCollectors(PaginatedGui gui, Player player) {
-        Set<Collector> playerCollectors = plugin.getCollectorIndex().getByPlayer(player.getUniqueId());
-        if (playerCollectors.isEmpty()) return;
+    private void addPlayerCollectors(PaginatedGui gui, GuiContext ctx) {
+        Set<Collector> targetCollectors = plugin.getCollectorIndex().getByPlayer(ctx.target().getUniqueId());
+        if (targetCollectors.isEmpty()) return;
 
-        for (Collector collector : playerCollectors) {
+        for (Collector collector : targetCollectors) {
             TagResolver[] placeholders = {
                     Placeholder.unparsed("rate_second", collector.getStats().getItemsPerSecond().toString()),
                     Placeholder.unparsed("rate_minute", collector.getStats().getItemsPerMinute().toString()),
@@ -101,7 +101,8 @@ public class CollectorManageMenu extends BaseGui {
                         plugin.getMessage("manageCollectorLore4", placeholders),
                         collector.isFullOnLastPickup() ? Component.text("Collect Failed - Storage Full").color(NamedTextColor.RED).decoration(TextDecoration.ITALIC, false) : null
                     )
-                    .asGuiItem(event -> plugin.getGuiManager().openCollectorMenu(player, collector, true))
+                    .asGuiItem(event -> plugin.getGuiManager().openMainMenu(ctx.forCollector(collector)))
+                    // Note that the context helper forCollector is used to create new context with that collector.
             );
         }
     }

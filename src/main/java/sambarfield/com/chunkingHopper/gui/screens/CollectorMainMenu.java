@@ -14,13 +14,12 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Sound;
-import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import sambarfield.com.chunkingHopper.ChunkingHopper;
 import sambarfield.com.chunkingHopper.config.constants.Permissions;
 import sambarfield.com.chunkingHopper.gui.BaseGui;
-import sambarfield.com.chunkingHopper.model.Collector;
+import sambarfield.com.chunkingHopper.gui.GuiContext;
 import sambarfield.com.chunkingHopper.utils.ChunkUtils;
 import sambarfield.com.chunkingHopper.utils.InventoryUtils;
 import sambarfield.com.chunkingHopper.visualisation.BoundaryVisualisation;
@@ -34,13 +33,11 @@ public class CollectorMainMenu extends BaseGui {
     public CollectorMainMenu(ChunkingHopper plugin) {
         super(plugin);
     }
-    private boolean manageMode;
 
-    public void open(Player player, Collector collector, boolean isManage) {
-        manageMode = isManage;
+    public void open(GuiContext ctx) {
 
         Gui gui = Gui.gui()
-                .title(plugin.getMessage("mainMenuTitle", Placeholder.unparsed("collector_name", collector.getName())))
+                .title(plugin.getMessage("mainMenuTitle", Placeholder.unparsed("collector_name", ctx.collector().getName())))
                 .rows(6)
                 .disableAllInteractions()
                 .create();
@@ -50,117 +47,117 @@ public class CollectorMainMenu extends BaseGui {
         List<GuiItem> buttons = new ArrayList<>();
 
         if (plugin.getConfigManager().getCollector().isAllowUpgrades()) {
-            buttons.add(getUpgradeButton(player, collector));
+            buttons.add(getUpgradeButton(ctx));
         }
 
-        buttons.add(getFilterButton(player, collector));
-        buttons.add(getLinkInfoButton(collector));
+        buttons.add(getFilterButton(ctx));
+        buttons.add(getLinkInfoButton(ctx));
 
-        if (manageMode && Permissions.TELEPORT.has(player)) {
-            buttons.add(getTeleportButton(player, collector));
+        if (ctx.manageMode() && Permissions.TELEPORT.has(ctx.viewer())) {
+            buttons.add(getTeleportButton(ctx));
         }
 
-        if (!manageMode) {
-            buttons.add(getVisualiseButton(player, collector));
-            buttons.add(getLinkerButton(player));
+        if (!ctx.manageMode()) {
+            buttons.add(getVisualiseButton(ctx));
+            buttons.add(getLinkerButton(ctx));
         }
 
-        buttons.add(getRenameButton(player, collector));
+        buttons.add(getRenameButton(ctx));
 
-        buttons.add(getStatsButton(collector));
+        buttons.add(getStatsButton(ctx));
 
         // Space buttons out nicely
         addItemEveryOtherSlot(gui, 2, 9, buttons);
         addItemEveryOtherSlot(gui, 4, 9, buttons);
 
-        gui.setItem(6, 8, getRefreshButton(player, collector));
+        gui.setItem(6, 8, getRefreshButton(ctx));
 
-        if (isManage) {
-            gui.setItem(6, 2, getBackButton(player));
+        if (ctx.manageMode()) {
+            gui.setItem(6, 2, getBackButton(ctx));
         }
 
-        gui.open(player);
+        gui.open(ctx.viewer());
     }
 
-    private GuiItem getRenameButton(Player player, Collector collector) {
+    private GuiItem getRenameButton(GuiContext ctx) {
         return ItemBuilder.from(Material.NAME_TAG)
             .name(plugin.getMessage("renameButtonTitle").decoration(TextDecoration.ITALIC, false))
-            .lore(plugin.getMessage("renameButtonLore", Placeholder.unparsed("collector_name", collector.getName())))
+            .lore(plugin.getMessage("renameButtonLore", Placeholder.unparsed("collector_name", ctx.collector().getName())))
             .asGuiItem(event -> new AnvilGUI.Builder()
-                .onClose(stateSnapshot -> open(player, collector, manageMode))
+                .onClose(stateSnapshot -> open(ctx))
                 .onClick((slot, stateSnapshot) -> {
                     if (slot == AnvilGUI.Slot.OUTPUT) {
-                        collector.setName(stateSnapshot.getText());
+                        ctx.collector().setName(stateSnapshot.getText());
 
                         // Save & update index
-                        plugin.getCollectorDao().save(collector);
-                        plugin.getCollectorIndex().updateCollector(collector);
+                        plugin.getCollectorDao().save(ctx.collector());
+                        plugin.getCollectorIndex().updateCollector(ctx.collector());
 
-                        player.sendMessage(plugin.getMessage("renameSuccess", Placeholder.unparsed("new_name", stateSnapshot.getText())));
+                        ctx.viewer().sendMessage(plugin.getMessage("renameSuccess", Placeholder.unparsed("new_name", stateSnapshot.getText())));
 
                         return List.of(AnvilGUI.ResponseAction.close());
                     }
                     return Collections.emptyList();
                 })
-                .text(collector.getName())
+                .text(ctx.collector().getName())
                 .title("Rename Collector")
                 .plugin(plugin)
-                .open(player));
+                .open(ctx.viewer()));
     }
 
     // Upgrade Collector Button
-    private GuiItem getUpgradeButton(Player player, Collector collector) {
-        boolean isMax = collector.getLevel() >= 2;
+    private GuiItem getUpgradeButton(GuiContext ctx) {
+        boolean isMax = ctx.collector().getLevel() >= 2;
         int upgradeCost = plugin.getConfigManager().getCollector().getUpgradeCreditCost();
 
         return ItemBuilder.from(isMax ? Material.NETHER_STAR : Material.EMERALD)
             .name(plugin.getMessage(isMax ? "upgradeButtonTitleMaxed" : "upgradeButtonTitle"))
             .lore(plugin.getMessage("upgradeButtonLore", Placeholder.unparsed("range", isMax ? "3x3 Chunks" : "1x1 Chunk")),
                     !isMax ? plugin.getMessage("upgradeButtonLorePrice", Placeholder.unparsed("upgrade_cost", String.valueOf(upgradeCost))) : null)
-            .asGuiItem(event -> handleUpgrade(player, collector, isMax, upgradeCost));
+            .asGuiItem(event -> handleUpgrade(ctx, isMax, upgradeCost));
     }
 
-    private void handleUpgrade(Player player, Collector collector, boolean isMax, int cost) {
+    private void handleUpgrade(GuiContext ctx, boolean isMax, int cost) {
         if (isMax) return;
 
         if (!Bukkit.getPluginManager().isPluginEnabled("PlayerPoints")) {
-            player.sendMessage(plugin.getMessage("upgradesUnavailablePP"));
+            ctx.viewer().sendMessage(plugin.getMessage("upgradesUnavailablePP"));
             return;
         }
 
         if (!plugin.getConfigManager().getCollector().isAllowUpgrades()) {
-            player.sendMessage(plugin.getMessage("upgradesUnavailableConfig"));
+            ctx.viewer().sendMessage(plugin.getMessage("upgradesUnavailableConfig"));
             return;
         }
 
-        boolean success = PlayerPoints.getInstance().getAPI().take(player.getUniqueId(), cost);
+        boolean success = PlayerPoints.getInstance().getAPI().take(ctx.viewer().getUniqueId(), cost);
         if (!success) {
-            player.sendMessage(plugin.getMessage("upgradeNotEnoughCredits"));
+            ctx.viewer().sendMessage(plugin.getMessage("upgradeNotEnoughCredits"));
             return;
         }
 
         // Moved the Upgrading and PDC Logic to ItemManager
-        plugin.getItemManager().getCollectorItem().upgradeInWorld(collector);
-        player.sendMessage(plugin.getMessage("upgradeSuccess", Placeholder.unparsed("range", "3x3 Chunks")));
+        plugin.getItemManager().getCollectorItem().upgradeInWorld(ctx.collector());
+        ctx.viewer().sendMessage(plugin.getMessage("upgradeSuccess", Placeholder.unparsed("range", "3x3 Chunks")));
 
         // Refresh
-        open(player, collector, manageMode);
+        open(ctx);
     }
 
     // Collector Filter Button
-    private GuiItem getFilterButton(Player player, Collector collector) {
+    private GuiItem getFilterButton(GuiContext ctx) {
         return ItemBuilder.from(Material.HOPPER)
             .name(plugin.getMessage("itemFilterButton"))
             .lore(plugin.getMessage("itemFilterButtonLore",
                 Placeholder.unparsed("filter_mode",
-                    collector.getFilter().isWhitelist() ? "Whitelist" : "Blacklist")))
-            .asGuiItem(event -> plugin.getGuiManager().openCollectorFilterMenu(player, collector, false));
+                    ctx.collector().getFilter().isWhitelist() ? "Whitelist" : "Blacklist")))
+            .asGuiItem(event -> plugin.getGuiManager().openFilterMenu(ctx));
     }
 
     // Storage Link Status Button
-    private GuiItem getLinkInfoButton(Collector collector) {
+    private GuiItem getLinkInfoButton(GuiContext ctx) {
         // Link Information
-        Location linkedChest = collector.getLinkedChest();
+        Location linkedChest = ctx.collector().getLinkedChest();
 
         String chestLocation = linkedChest == null
                 ? "None"
@@ -182,63 +179,63 @@ public class CollectorMainMenu extends BaseGui {
     }
 
     // Visualise Collector Range Button
-    private GuiItem getVisualiseButton(Player player, Collector collector) {
+    private GuiItem getVisualiseButton(GuiContext ctx) {
         return ItemBuilder.from(Material.ENDER_EYE)
             .name(plugin.getMessage("visualiseRangeButtonTitle"))
             .lore(plugin.getMessage("visualiseRangeButtonLore"))
             .asGuiItem(event -> {
                 if (!plugin.getConfigManager().getCollector().isAllowCollectorVisualisation()) {
-                    player.sendMessage(plugin.getMessage("visualiseRangeDisabledInConfig"));
+                    ctx.viewer().sendMessage(plugin.getMessage("visualiseRangeDisabledInConfig"));
                     return;
                 }
 
-                plugin.getVisualizationService().toggle(player, new BoundaryVisualisation(collector));
-                player.closeInventory();
+                plugin.getVisualizationService().toggle(ctx.viewer(), new BoundaryVisualisation(ctx.collector()));
+                ctx.viewer().closeInventory();
             });
     }
 
-    private GuiItem getTeleportButton(Player player, Collector collector) {
+    private GuiItem getTeleportButton(GuiContext ctx) {
         return ItemBuilder.from(Material.ENDER_PEARL)
             .name(plugin.getMessage("manageCollectorTeleportName"))
             .lore(plugin.getMessage("manageCollectorTeleportLore"))
             .asGuiItem(event -> {
-                player.teleport(collector.getLocation());
-                player.closeInventory();
+                ctx.viewer().teleport(ctx.collector().getLocation());
+                ctx.viewer().closeInventory();
             });
     }
 
     // Linker Stick Retrieval Button
-    private GuiItem getLinkerButton(Player player) {
+    private GuiItem getLinkerButton(GuiContext ctx) {
         return ItemBuilder.from(Material.STICK)
             .name(plugin.getMessage("linkerStickButtonTitle"))
             .lore(plugin.getMessage("linkerStickButtonLore"))
             .glow(true)
             .asGuiItem(event -> {
                 if (!plugin.getConfigManager().getCollector().isAllowLinkRetrieval()) {
-                    player.sendMessage(plugin.getMessage("linkerRetrievalDisabled"));
+                    ctx.viewer().sendMessage(plugin.getMessage("linkerRetrievalDisabled"));
                     return;
                 }
 
                 ItemStack linkerStick = plugin.getItemManager().getLinkerItem().create();
 
                 // Add to inventory and handle leftovers
-                var leftovers = player.getInventory().addItem(linkerStick);
+                var leftovers = ctx.viewer().getInventory().addItem(linkerStick);
 
                 if (leftovers.isEmpty()) {
-                    player.sendMessage(plugin.getMessage("linkerRetrieved"));
+                    ctx.viewer().sendMessage(plugin.getMessage("linkerRetrieved"));
                 } else {
-                    player.sendMessage(plugin.getMessage("linkerRetrievalFailedFullInventory"));
+                    ctx.viewer().sendMessage(plugin.getMessage("linkerRetrievalFailedFullInventory"));
                 }
 
-                player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, 1.0f, 1.0f);
+                ctx.viewer().playSound(ctx.viewer().getLocation(), Sound.ENTITY_ITEM_PICKUP, 1.0f, 1.0f);
             });
     }
 
     // Collector stats button
-    private GuiItem getStatsButton(Collector collector) {
+    private GuiItem getStatsButton(GuiContext ctx) {
         TagResolver[] placeholders = {
-                Placeholder.unparsed("rate_second", collector.getStats().getItemsPerSecond().toString()),
-                Placeholder.unparsed("rate_minute", collector.getStats().getItemsPerMinute().toString()),
+                Placeholder.unparsed("rate_second", ctx.collector().getStats().getItemsPerSecond().toString()),
+                Placeholder.unparsed("rate_minute", ctx.collector().getStats().getItemsPerMinute().toString()),
         };
 
         return ItemBuilder.from(Material.GRINDSTONE)
@@ -249,16 +246,16 @@ public class CollectorMainMenu extends BaseGui {
     }
 
     // Refresh menu button
-    private GuiItem getRefreshButton(Player player, Collector collector) {
+    private GuiItem getRefreshButton(GuiContext ctx) {
         return ItemBuilder.from(Material.CLOCK)
             .name(plugin.getMessage("refreshButtonTitle"))
-            .asGuiItem(event -> open(player, collector, manageMode));
+            .asGuiItem(event -> open(ctx));
     }
 
-    private GuiItem getBackButton(Player player) {
+    private GuiItem getBackButton(GuiContext ctx) {
         return ItemBuilder.from(Material.PAPER)
             .name(Component.text("Back").color(NamedTextColor.WHITE).decoration(TextDecoration.ITALIC, false))
             .lore(Component.text("Go back to menu").color(NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false))
-            .asGuiItem(event -> plugin.getGuiManager().openCollectorManagerMenu(player));
+            .asGuiItem(event -> plugin.getGuiManager().goBack(ctx.viewer()));
     }
 }
