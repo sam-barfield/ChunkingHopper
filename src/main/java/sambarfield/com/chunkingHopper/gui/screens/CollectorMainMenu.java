@@ -90,7 +90,7 @@ public class CollectorMainMenu extends BaseGui {
         gui.setItem(10,
                 ItemBuilder.from(isMax ? Material.NETHER_STAR : Material.EMERALD)
                         .name(plugin.getMessage(isMax ? "upgradeButtonTitleMaxed" : "upgradeButtonTitle"))
-                        .lore(plugin.getMessage("upgradeButtonLore", Placeholder.unparsed("range", isMax ? "3x3 Chunks" : "Current Chunk")),
+                        .lore(plugin.getMessage("upgradeButtonLore", Placeholder.unparsed("range", isMax ? "3x3 Chunks" : "1x1 Chunk")),
                                 plugin.getMessage("upgradeButtonLorePrice", Placeholder.unparsed("upgrade_cost", String.valueOf(upgradeCost))))
                         .asGuiItem(event -> handleUpgrade(player, collector, isMax, upgradeCost)));
     }
@@ -126,7 +126,10 @@ public class CollectorMainMenu extends BaseGui {
     private void setupFilterButton(Gui gui, Player player, Collector collector) {
         gui.setItem(12, ItemBuilder.from(Material.HOPPER)
                 .name(plugin.getMessage("itemFilterButton"))
-                .asGuiItem(event -> new CollectorFilterMenu(plugin).open(player, collector)));
+                .lore(plugin.getMessage("itemFilterButtonLore",
+                        Placeholder.unparsed("filter_mode",
+                                collector.getFilter().isWhitelist() ? "Whitelist" : "Blacklist")))
+                .asGuiItem(event -> plugin.getGuiManager().openCollectorFilterMenu(player, collector, false)));
     }
 
     // Storage Link Status Button
@@ -164,7 +167,7 @@ public class CollectorMainMenu extends BaseGui {
     private void setupTeleportButton(Gui gui, Player player, Collector collector) {
         gui.setItem(16,
                 ItemBuilder.from(Material.ENDER_PEARL)
-                        .name(plugin.getMessage("manageCollectorTeleportName").decoration(TextDecoration.ITALIC, false))
+                        .name(plugin.getMessage("manageCollectorTeleportName"))
                         .lore(plugin.getMessage("manageCollectorTeleportLore"))
                         .asGuiItem(event -> {
                             player.teleport(collector.getLocation());

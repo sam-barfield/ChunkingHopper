@@ -6,6 +6,7 @@ database:
   password: "hopper"
 
 collector:
+  # False also hides the upgrade item from menus
   allowUpgrades: true
   upgradeCreditCost: 50000
   allowCollectorVisualisation: true
@@ -16,7 +17,7 @@ collector:
 
 messages:
   collectorItemName: "<italic:false><dark_gray>Chunk Collector (Level <level>)"
-  collectorLinkerName: "<italic:false><gold>Chunk Linker"
+  collectorLinkerName: "<italic:false><aqua>Linking Stick"
 
   noPermission: "<red>You do not have permission to use this command."
   playerOnlyCommand: "<red>This command can only be used by players."
@@ -35,38 +36,39 @@ messages:
   linkerAdvice: "<gray>Right-click a <aqua>collector</aqua> first to start the linking process."
 
   mainMenuTitle: "<collector_name> - Settings"
-  upgradeButtonTitle: "<gold>Upgrade to Level 2"
-  upgradeButtonTitleMaxed: "<gold>Max Level"
-  upgradeButtonLore: "<gray>Current range: <aqua><range></aqua>"
-  upgradeButtonLorePrice: "<gray>Cost: <gold><upgrade_cost></gold> credits. <aqua>Click to upgrade.</aqua>"
+  upgradeButtonTitle: "<italic:false><white>Upgrade to <aqua>Level 2</aqua>"
+  upgradeButtonTitleMaxed: "<italic:false><white>Max Level"
+  upgradeButtonLore: "<italic:false><gray>Current range: <aqua><range></aqua>"
+  upgradeButtonLorePrice: "<italic:false><gray>Cost: <gold><upgrade_cost></gold> Credits. <aqua>Click to upgrade.</aqua>"
   upgradesUnavailablePP: "<red>PlayerPoints is not installed. Upgrades are disabled."
   upgradesUnavailableConfig: "<red>Upgrades are disabled in the config."
   upgradeNotEnoughCredits: "<red>Not enough credits."
   upgradeSuccess: "<gray>Upgraded collector to <green>Level 2</green>. Range increased to <aqua><range></aqua>."
 
-  itemFilterButton: "<aqua>Item Filter"
+  itemFilterButton: "<italic:false><white>Item Filter"
+  itemFilterButtonLore: "<italic:false><gray>Current mode: <aqua><filter_mode></aqua>"
   itemFilterMenuTitle: "Filter - <filter_mode>"
-  itemFilterModeButtonTitle: "<gray>Mode: <aqua><filter_mode></aqua>"
+  itemFilterModeButtonTitle: "<italic:false><gray>Mode: <aqua><filter_mode></aqua>"
   invalidFilterItem: "<red>You cannot filter collector items."
   filterIsFull: "<red>The filter is full."
 
-  linkedStorageButtonTitle: "<gray>Linked Storage: <aqua><storage_location></aqua>"
-  linkedStorageButtonLore: "<gray>Target: <aqua><storage_location></aqua>"
+  linkedStorageButtonTitle: "<italic:false><white>Linked Storage"
+  linkedStorageButtonLore: "<italic:false><gray>Target: <aqua><storage_location></aqua>"
 
-  visualiseRangeButtonTitle: "<gray>Visualise Range"
-  visualiseRangeButtonLore: "<gray>Click to toggle visualisation."
+  visualiseRangeButtonTitle: "<italic:false><white>Visualise Range"
+  visualiseRangeButtonLore: "<italic:false><gray>Click to toggle visualisation."
   visualiseRangeDisabledInConfig: "<red>Visualisation is disabled in config."
   visualiseRangeEnabled: "<gray>Visualisation <green>enabled.</green>"
   visualiseRangeDisabled: "<gray>Visualisation <red>disabled.</red>"
 
-  linkerStickButtonTitle: "<gray>Get <gold>Linker Stick"
-  linkerStickButtonLore: "<gray>Click to get a <gold>Linker Stick</gold>."
+  linkerStickButtonTitle: "<italic:false><white>Linking Stick"
+  linkerStickButtonLore: "<italic:false><gray>Click to get a <aqua>Linking Stick</aqua>."
   linkerRetrievalDisabled: "<red>Linker tool retrieval is disabled in config."
-  linkerRetrieved: "<gray>You received a <gold>Linker Stick</gold>."
+  linkerRetrieved: "<gray>You received a <aqua>Linking Stick</aqua>."
   linkerRetrievalFailedFullInventory: "<red>Your inventory is full, make some room!"
 
-  renameButtonTitle: "<gray>Rename Collector"
-  renameButtonLore: "<gray>Current: <aqua><collector_name></aqua>"
+  renameButtonTitle: "<italic:false><white>Rename Collector"
+  renameButtonLore: "<italic:false><gray>Current: <aqua><collector_name></aqua>"
   renameSuccess: "<gray>Collector renamed to <aqua><new_name></aqua>."
 
   manageMenuTitle: "<dark_gray><player_name> - Manage"
@@ -75,6 +77,6 @@ messages:
   manageCollectorLore2: "<italic:false><gray>Rate: <aqua><rate_second></aqua> item/s."
   manageCollectorLore3: "<italic:false><gray>Rate: <aqua><rate_minute></aqua> item/min."
   manageCollectorLore4: "<italic:false><gray>Location: <aqua><location></aqua>"
-  manageCollectorTeleportName: "<aqua>Teleport"
-  manageCollectorTeleportLore: "<blue>Teleport to this collector."
+  manageCollectorTeleportName: "<italic:false><white>Teleport"
+  manageCollectorTeleportLore: "<italic:false><gray>Teleport to this collector."
 

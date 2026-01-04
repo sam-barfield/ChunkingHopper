@@ -2,7 +2,10 @@ package sambarfield.com.chunkingHopper.gui.screens;
 
 import dev.triumphteam.gui.builder.item.ItemBuilder;
 import dev.triumphteam.gui.guis.Gui;
+import dev.triumphteam.gui.guis.GuiItem;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -17,7 +20,7 @@ public class CollectorFilterMenu extends BaseGui {
         super(plugin);
     }
 
-    public void open(Player player, Collector collector) {
+    public void open(Player player, Collector collector, boolean isManage) {
         String mode = collector.getFilter().isWhitelist() ? "Whitelist" : "Blacklist";
 
         Gui gui = Gui.gui()
@@ -29,17 +32,30 @@ public class CollectorFilterMenu extends BaseGui {
         refreshItems(gui, collector);
 
         // Control Row
-        gui.getFiller().fillBottom(ItemBuilder.from(Material.GRAY_STAINED_GLASS_PANE).name(Component.empty()).asGuiItem());
+        GuiItem fillerItem = collector.getFilter().isWhitelist()
+                ? ItemBuilder.from(Material.WHITE_STAINED_GLASS_PANE).name(Component.empty()).asGuiItem()
+                : ItemBuilder.from(Material.BLACK_STAINED_GLASS_PANE).name(Component.empty()).asGuiItem();
+
+        gui.getFiller().fillBottom(fillerItem);
 
         // Toggle Mode
-        gui.setItem(49, ItemBuilder.from(collector.getFilter().isWhitelist() ? Material.WHITE_WOOL : Material.BLACK_WOOL)
+        gui.setItem(49, ItemBuilder.from(collector.getFilter().isWhitelist() ? Material.WHITE_CONCRETE : Material.BLACK_CONCRETE)
                 .name(plugin.getMessage("itemFilterModeButtonTitle", Placeholder.unparsed("filter_mode", mode)))
                 .asGuiItem(event -> {
                     collector.getFilter().setWhitelist(!collector.getFilter().isWhitelist());
                     plugin.getCollectorDao().save(collector);
                     // Since we expect the title to change, we need to reopen the gui
-                    open(player, collector);
+                    open(player, collector, isManage);
                 }));
+
+        // Back Button
+        gui.setItem(6, 9, ItemBuilder.from(Material.PAPER)
+                .name(Component.text("Back").color(NamedTextColor.WHITE).decoration(TextDecoration.ITALIC, false))
+                .lore(Component.text("Go back to menu").color(NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false))
+                .asGuiItem(event -> {
+                    plugin.getGuiManager().openCollectorMenu(player, collector, isManage);
+                })
+        );
 
         // Handle Player Inventory Clicks
         gui.setPlayerInventoryAction(event -> {

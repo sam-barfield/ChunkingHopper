@@ -28,9 +28,6 @@ import sambarfield.com.chunkingHopper.tasks.ItemScannerTask;
  *  - filter hoppers
  *  - skyblock integration for boundary checking and allowing island members to acccess collector
  *  - upgrade cost lore still present on max level
- *  - linked storage lore lists target coords twice
- *  - add a back button to item filter
- *  - white/black conrete for the filter toggle button, and colour of bottom row glass is white/black too
  *  - change linker stick to a hoe
  *  - configurable block range for linking chests to collectors
  *  - check worldguard compatibility, trying to place or break a collector and trying to link in a protected area should not be possible

@@ -9,26 +9,20 @@ import sambarfield.com.chunkingHopper.model.Collector;
 
 public class GuiManager {
     private final ChunkingHopper plugin;
-    private final CollectorMainMenu collectorMainMenu;
-    private final CollectorFilterMenu collectorFilterMenu;
-    private final CollectorManageMenu collectorManageMenu;
 
     public GuiManager(ChunkingHopper plugin) {
         this.plugin = plugin;
-        this.collectorMainMenu = new CollectorMainMenu(plugin);
-        this.collectorFilterMenu = new CollectorFilterMenu(plugin);
-        this.collectorManageMenu = new CollectorManageMenu(plugin);
     }
 
     public void openCollectorMenu(Player player, Collector collector, boolean isManage) {
-        collectorMainMenu.open(player, collector, isManage);
+        new CollectorMainMenu(plugin).open(player, collector, isManage);
     }
 
-    public void openCollectorFilterMenu(Player player, Collector collector) {
-        collectorFilterMenu.open(player, collector);
+    public void openCollectorFilterMenu(Player player, Collector collector, boolean isManage) {
+        new CollectorFilterMenu(plugin).open(player, collector, isManage);
     }
 
     public void openCollectorManagerMenu(Player player) {
-        collectorManageMenu.open(player);
+        new CollectorManageMenu(plugin).open(player);
     }
 }
