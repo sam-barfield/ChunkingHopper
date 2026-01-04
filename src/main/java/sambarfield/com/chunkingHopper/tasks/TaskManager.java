@@ -52,7 +52,7 @@ public class TaskManager {
         this.visualisationTask = new VisualisationTask(plugin.getVisualizationService());
         this.visualisationTask.runTaskTimer(plugin, startDelayTicks, interval);
 
-        plugin.getLogger().info("Started VisualisationTask [10 ticks]");
+        plugin.getLogger().info("Started VisualisationTask [" + interval + " ticks]");
     }
 
     public void stopVisualisationTask() {

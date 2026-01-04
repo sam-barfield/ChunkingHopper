@@ -6,7 +6,6 @@ database:
   password: "hopper"
 
 collector:
-  # False also hides the upgrade item from menus
   allowUpgrades: true
   upgradeCreditCost: 50000
   allowCollectorVisualisation: true

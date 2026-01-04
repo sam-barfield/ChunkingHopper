@@ -41,7 +41,7 @@ public class CollectorMainMenu extends BaseGui {
         }
 
         setupFilterButton(gui, player, collector);
-        setupLinkInfoButton(gui, player, collector);
+        setupLinkInfoButton(gui, collector);
 
         if (manageMode && Permissions.TELEPORT.has(player)) {
             setupTeleportButton(gui, player, collector);
@@ -49,7 +49,7 @@ public class CollectorMainMenu extends BaseGui {
 
         if (!manageMode) {
             setupVisualiseButton(gui, player, collector);
-            setupLinkerButton(gui, player, collector);
+            setupLinkerButton(gui, player);
         }
 
         setupRenameButton(gui, player, collector);
@@ -70,7 +70,7 @@ public class CollectorMainMenu extends BaseGui {
 
                                     // Save & update index
                                     plugin.getCollectorDao().save(collector);
-                                    plugin.getSpatialIndex().updateCollector(collector);
+                                    plugin.getCollectorIndex().updateCollector(collector);
 
                                     player.sendMessage(plugin.getMessage("renameSuccess", Placeholder.unparsed("new_name", stateSnapshot.getText())));
 
@@ -135,7 +135,7 @@ public class CollectorMainMenu extends BaseGui {
     }
 
     // Storage Link Status Button
-    private void setupLinkInfoButton(Gui gui, Player player, Collector collector) {
+    private void setupLinkInfoButton(Gui gui, Collector collector) {
         // Link Information
         String chestLocation = collector.getLinkedChest() == null
                 ? "None"
@@ -179,7 +179,7 @@ public class CollectorMainMenu extends BaseGui {
     }
 
     // Linker Stick Retrieval Button
-    private void setupLinkerButton(Gui gui, Player player, Collector collector) {
+    private void setupLinkerButton(Gui gui, Player player) {
         // Linker can go into the upgrade slot if upgrades are disabled to keep the interface symmetrical
         int slot = plugin.getConfigManager().getCollector().isAllowUpgrades() ? 31 : 10;
 

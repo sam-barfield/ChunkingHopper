@@ -16,7 +16,7 @@ import sambarfield.com.chunkingHopper.listeners.ItemCollectionListener;
 import sambarfield.com.chunkingHopper.service.LinkerService;
 import sambarfield.com.chunkingHopper.service.VisualisationService;
 import sambarfield.com.chunkingHopper.service.collector.CollectionEngine;
-import sambarfield.com.chunkingHopper.service.collector.SpatialIndex;
+import sambarfield.com.chunkingHopper.service.collector.CollectorIndex;
 import sambarfield.com.chunkingHopper.tasks.TaskManager;
 
 /*
@@ -34,7 +34,7 @@ public final class ChunkingHopper extends JavaPlugin {
     private DatabaseManager dbManager;
     private ConfigManager configManager;
     private CollectorDao collectorDao;
-    private SpatialIndex spatialIndex;
+    private CollectorIndex collectorIndex;
     private CollectionEngine collectionEngine;
     private LinkerService linkerService;
     private VisualisationService visualizationService;
@@ -47,7 +47,7 @@ public final class ChunkingHopper extends JavaPlugin {
         this.configManager = new ConfigManager(this);
         this.dbManager = new DatabaseManager(this);
         this.collectorDao = new CollectorDao(this);
-        this.spatialIndex = new SpatialIndex();
+        this.collectorIndex = new CollectorIndex();
         this.collectionEngine = new CollectionEngine(this);
         this.linkerService = new LinkerService();
         this.visualizationService = new VisualisationService(this);
@@ -65,8 +65,8 @@ public final class ChunkingHopper extends JavaPlugin {
         }
 
         // Load collectors from database
-        collectorDao.loadAll().forEach(spatialIndex::register);
-        this.getLogger().info("Loaded " + spatialIndex.getByIdIndexSize() + " collectors.");
+        collectorDao.loadAll().forEach(collectorIndex::register);
+        this.getLogger().info("Loaded " + collectorIndex.getByIdIndexSize() + " collectors.");
 
         // Register events
         registerListeners();
@@ -94,7 +94,7 @@ public final class ChunkingHopper extends JavaPlugin {
     }
 
     public void reloadPlugin() {
-        this.taskManager.stopAll();;
+        this.taskManager.stopAll();
         this.dbManager.close();
         this.visualizationService.clearAll();
 
@@ -125,8 +125,8 @@ public final class ChunkingHopper extends JavaPlugin {
         return collectorDao;
     }
 
-    public SpatialIndex getSpatialIndex() {
-        return spatialIndex;
+    public CollectorIndex getCollectorIndex() {
+        return collectorIndex;
     }
 
     public ItemManager getItemManager() {

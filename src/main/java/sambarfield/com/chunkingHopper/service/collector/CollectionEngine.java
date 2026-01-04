@@ -12,11 +12,11 @@ import java.util.*;
 
 public class CollectionEngine {
     private final ChunkingHopper plugin;
-    private final SpatialIndex index;
+    private final CollectorIndex index;
 
     public CollectionEngine(ChunkingHopper plugin) {
         this.plugin = plugin;
-        this.index = plugin.getSpatialIndex();
+        this.index = plugin.getCollectorIndex();
     }
 
     // Attempts to collect an ItemStack into the collector's linked storage.

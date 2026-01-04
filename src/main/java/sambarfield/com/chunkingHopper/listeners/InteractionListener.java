@@ -50,7 +50,7 @@ public class InteractionListener implements Listener {
                 if (id != null) {
                     event.setCancelled(true);
 
-                    Collector collector = plugin.getSpatialIndex().getById(id);
+                    Collector collector = plugin.getCollectorIndex().getById(id);
                     if (collector != null) {
                         if (collector.getOwner().equals(player.getUniqueId()) || Permissions.MANAGE.has(player)) {
                             plugin.getGuiManager().openCollectorMenu(player, collector, false);
@@ -73,7 +73,7 @@ public class InteractionListener implements Listener {
             UUID id = plugin.getItemManager().getCollectorItem().getCollectorUuidFromState(state);
 
             if (id != null) {
-                clickedCollector = plugin.getSpatialIndex().getById(id);
+                clickedCollector = plugin.getCollectorIndex().getById(id);
             }
         }
 

@@ -76,7 +76,7 @@ public class CollectorManageMenu extends BaseGui {
     }
 
     private void addPlayerCollectors(PaginatedGui gui, Player player) {
-        Set<Collector> playerCollectors = plugin.getSpatialIndex().getByPlayer(player.getUniqueId());
+        Set<Collector> playerCollectors = plugin.getCollectorIndex().getByPlayer(player.getUniqueId());
         if (playerCollectors.isEmpty()) return;
 
         for (Collector collector : playerCollectors) {

@@ -10,9 +10,9 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /*
-    With this index, a collector can be retrieved either by a chunk or by its ID.
+    With this index, a collector can be retrieved either by a chunk, ID or player ID.
  */
-public class SpatialIndex {
+public class CollectorIndex {
     // Chunk -> Collectors
     private final Map<ChunkKey, Set<Collector>> chunkIndex = new ConcurrentHashMap<>();
     // Collector UUID -> Collector (for PDC lookup)

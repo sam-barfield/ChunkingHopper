@@ -26,7 +26,7 @@ public class BlockHandlerListener implements Listener {
         if (!plugin.getItemManager().getCollectorItem().isInstance(event.getItemInHand())) return;
 
         // Check the number of collectors in that chunk
-        int collectors = plugin.getSpatialIndex().getCollectorsInChunk(ChunkKey.from(event.getBlockPlaced().getChunk())).size();
+        int collectors = plugin.getCollectorIndex().getCollectorsInChunk(ChunkKey.from(event.getBlockPlaced().getChunk())).size();
         if (collectors >= plugin.getConfigManager().getCollector().getMaxCollectorsPerChunk()) {
             event.setCancelled(true);
             event.getPlayer().sendMessage(plugin.getMessage("maxCollectorsPerChunk"));
@@ -41,7 +41,7 @@ public class BlockHandlerListener implements Listener {
 
         // Save to db and register with our index
         plugin.getCollectorDao().save(collector);
-        plugin.getSpatialIndex().register(collector);
+        plugin.getCollectorIndex().register(collector);
 
         // Can use Block PDC for instant lookup
         if (event.getBlock().getState() instanceof TileState state) {
@@ -56,7 +56,7 @@ public class BlockHandlerListener implements Listener {
         UUID id = plugin.getItemManager().getCollectorItem().getCollectorUuidFromState(state);
         if (id == null) return;
 
-        Collector collector = plugin.getSpatialIndex().getById(id);
+        Collector collector = plugin.getCollectorIndex().getById(id);
 
         if (collector == null) {
             plugin.getLogger().warning("Collector block broken at " + event.getBlock().getLocation() + " but no data was found in the database!");
@@ -73,7 +73,7 @@ public class BlockHandlerListener implements Listener {
         int currentLevel = collector.getLevel();
 
         // Remove from index and db
-        plugin.getSpatialIndex().unregister(collector);
+        plugin.getCollectorIndex().unregister(collector);
         plugin.getCollectorDao().delete(id);
 
         // Drop a collector not vanilla hopper
