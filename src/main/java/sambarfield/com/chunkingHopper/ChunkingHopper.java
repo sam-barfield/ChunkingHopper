@@ -117,6 +117,7 @@ public final class ChunkingHopper extends JavaPlugin {
         this.dbManager.close();
         this.configManager.reload();
         this.dbManager.setupDatabase();
+        this.visualizationService.shutdown();
         startScanner();
         getLogger().info("ChunkingHopper reloaded!");
     }

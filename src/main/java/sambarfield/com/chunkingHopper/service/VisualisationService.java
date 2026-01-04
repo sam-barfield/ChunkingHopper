@@ -24,12 +24,24 @@ public class VisualisationService {
     }
 
     public void toggle(Player player, Collector collector) {
-        if (activeVisualizations.containsKey(player.getUniqueId())) {
+        Collector activeCollector = activeVisualizations.get(player.getUniqueId());
+
+        // If no active visualisation, add a new one
+        if (activeCollector == null) {
+            activeVisualizations.put(player.getUniqueId(), collector);
+            player.sendMessage(plugin.getMessage("visualiseRangeEnabled"));
+            return;
+        }
+
+        if (activeCollector.equals(collector)) {
+            // Disable visualisation
             activeVisualizations.remove(player.getUniqueId());
             player.sendMessage(plugin.getMessage("visualiseRangeDisabled"));
         } else {
+            // If a player already has an active visual but is toggling on a
+            // different collector, replace it with the new one.
             activeVisualizations.put(player.getUniqueId(), collector);
-            player.sendMessage(plugin.getMessage("visualiseRangeEnabled"));
+            player.sendMessage(plugin.getMessage("visualiseRangeSwitched"));
         }
     }
 
@@ -65,7 +77,7 @@ public class VisualisationService {
     }
 
     private void spawnRect(Player player, int minX, int maxX, int minZ, int maxZ, double y) {
-        Particle.DustOptions options = new Particle.DustOptions(Color.YELLOW, 2.0f);
+        Particle.DustOptions options = new Particle.DustOptions(Color.GREEN, 2.0f);
 
         // Draw the four lines of the rectangle
         for (double x = minX; x <= maxX; x += 1.0) {

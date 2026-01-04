@@ -60,6 +60,7 @@ messages:
   visualiseRangeDisabledInConfig: "<red>Visualisation is disabled in config."
   visualiseRangeEnabled: "<gray>Visualisation <green>enabled.</green>"
   visualiseRangeDisabled: "<gray>Visualisation <red>disabled.</red>"
+  visualiseRangeSwitched: "<gray>Visualisation <green>switched</green> to this collector."
 
   linkerStickButtonTitle: "<italic:false><white>Linking Stick"
   linkerStickButtonLore: "<italic:false><gray>Click to get a <aqua>Linking Stick</aqua>."
