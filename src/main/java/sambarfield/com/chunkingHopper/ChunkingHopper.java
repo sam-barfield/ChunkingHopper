@@ -3,7 +3,6 @@ package sambarfield.com.chunkingHopper;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.Bukkit;
-import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 import sambarfield.com.chunkingHopper.command.MainCommand;
 import sambarfield.com.chunkingHopper.config.ConfigManager;
@@ -18,11 +17,10 @@ import sambarfield.com.chunkingHopper.service.LinkerService;
 import sambarfield.com.chunkingHopper.service.VisualisationService;
 import sambarfield.com.chunkingHopper.service.collector.CollectionEngine;
 import sambarfield.com.chunkingHopper.service.collector.SpatialIndex;
-import sambarfield.com.chunkingHopper.tasks.ItemScannerTask;
+import sambarfield.com.chunkingHopper.tasks.TaskManager;
 
 /*
  * TODO:
- *  - soft fail if db connection fails and just stay disabled, cuz need to gen config for first time potentially.
  *  - Permission functionality works check
  *  - filter hoppers
  *  - skyblock integration for boundary checking and allowing island members to acccess collector
@@ -42,7 +40,7 @@ public final class ChunkingHopper extends JavaPlugin {
     private VisualisationService visualizationService;
     private ItemManager itemManager;
     private GuiManager guiManager;
-    private ItemScannerTask scannerTask;
+    private TaskManager taskManager;
 
     @Override
     public void onEnable() {
@@ -50,76 +48,68 @@ public final class ChunkingHopper extends JavaPlugin {
         this.dbManager = new DatabaseManager(this);
         this.collectorDao = new CollectorDao(this);
         this.spatialIndex = new SpatialIndex();
-        this.collectionEngine = new CollectionEngine(this, spatialIndex);
+        this.collectionEngine = new CollectionEngine(this);
         this.linkerService = new LinkerService();
         this.visualizationService = new VisualisationService(this);
         this.itemManager = new ItemManager(this);
         this.guiManager = new GuiManager(this);
+        this.taskManager = new TaskManager(this);
+
+        if (this.dbManager.connect()) {
+            this.dbManager.setupDatabase();
+        } else {
+            // Disable plugin if db connection fails
+            Bukkit.getPluginManager().disablePlugin(this);
+            this.getLogger().warning("Could not connect to database. Check connection credentials in config.yml.");
+            return;
+        }
 
         // Load collectors from database
         collectorDao.loadAll().forEach(spatialIndex::register);
         this.getLogger().info("Loaded " + spatialIndex.getByIdIndexSize() + " collectors.");
 
         // Register events
-        getServer().getPluginManager().registerEvents(new BlockHandlerListener(this), this);
-        getServer().getPluginManager().registerEvents(new InteractionListener(this), this);
-        getServer().getPluginManager().registerEvents(new ItemCollectionListener(this), this);
+        registerListeners();
 
         // Register commands
         MainCommand.registerCommands(this);
 
         // Start item scanner
-        startScanner();
+        taskManager.startAll();
 
         getLogger().info("Chunking Hopper enabled.");
     }
 
     @Override
     public void onDisable() {
-        if (this.scannerTask != null) {
-            this.scannerTask.cancel();
-        }
-
-        if (this.visualizationService != null) {
-            this.visualizationService.shutdown();
+        if (this.taskManager != null) {
+            taskManager.stopAll();
         }
 
         if (this.dbManager != null) {
             this.dbManager.close();
         }
 
-        for (Player player : Bukkit.getOnlinePlayers()) {
-            // Close any open GUIs
-            if (player.getOpenInventory().getTopInventory().getHolder() instanceof GuiManager) {
-                player.closeInventory();
-            }
-        }
-
         getLogger().info("Chunking Hopper disabled.");
     }
 
-    public void startScanner() {
-        stopScanner(); // Just in case
-
-        this.scannerTask = new ItemScannerTask(this, collectionEngine);
-        this.scannerTask.runTaskTimer(this, 100L, this.getConfigManager().getCollector().getScannerIntervalTicks());
-    }
-
-    public void stopScanner() {
-        if (this.scannerTask != null) {
-            this.scannerTask.cancel();
-            this.scannerTask = null;
-        }
-    }
-
     public void reloadPlugin() {
-        stopScanner();
+        this.taskManager.stopAll();;
         this.dbManager.close();
+        this.visualizationService.clearAll();
+
         this.configManager.reload();
-        this.dbManager.setupDatabase();
-        this.visualizationService.shutdown();
-        startScanner();
+        this.dbManager.connect();
+        taskManager.startAll();
+
         getLogger().info("ChunkingHopper reloaded!");
+    }
+
+    private void registerListeners() {
+        var pm = getServer().getPluginManager();
+        pm.registerEvents(new BlockHandlerListener(this), this);
+        pm.registerEvents(new InteractionListener(this), this);
+        pm.registerEvents(new ItemCollectionListener(this), this);
     }
 
     // Get message helper

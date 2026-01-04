@@ -14,10 +14,15 @@ collector:
   scannerItemAgeDelayTicks: 20
   scannerIntervalTicks: 20
   maxCollectorsPerChunk: 3
+  visualisationTaskTicks: 10
 
 messages:
   collectorItemName: "<italic:false><dark_gray>Chunk Collector (Level <level>)"
   collectorLinkerName: "<italic:false><aqua>Linking Stick"
+
+  visualiseEnabled: "<gray>Visualisation <green>enabled.</green>"
+  visualiseDisabled: "<gray>Visualisation <red>disabled.</red>"
+  visualiseSwitched: "<gray>Visualisation <green>switched.</green>"
 
   noPermission: "<red>You do not have permission to use this command."
   playerOnlyCommand: "<red>This command can only be used by players."
@@ -58,9 +63,6 @@ messages:
   visualiseRangeButtonTitle: "<italic:false><white>Visualise Range"
   visualiseRangeButtonLore: "<italic:false><gray>Click to toggle visualisation."
   visualiseRangeDisabledInConfig: "<red>Visualisation is disabled in config."
-  visualiseRangeEnabled: "<gray>Visualisation <green>enabled.</green>"
-  visualiseRangeDisabled: "<gray>Visualisation <red>disabled.</red>"
-  visualiseRangeSwitched: "<gray>Visualisation <green>switched</green> to this collector."
 
   linkerStickButtonTitle: "<italic:false><white>Linking Stick"
   linkerStickButtonLore: "<italic:false><gray>Click to get a <aqua>Linking Stick</aqua>."

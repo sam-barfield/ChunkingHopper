@@ -14,9 +14,9 @@ public class CollectionEngine {
     private final ChunkingHopper plugin;
     private final SpatialIndex index;
 
-    public CollectionEngine(ChunkingHopper plugin, SpatialIndex index) {
+    public CollectionEngine(ChunkingHopper plugin) {
         this.plugin = plugin;
-        this.index = index;
+        this.index = plugin.getSpatialIndex();
     }
 
     // Attempts to collect an ItemStack into the collector's linked storage.

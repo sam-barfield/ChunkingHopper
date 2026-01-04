@@ -15,6 +15,7 @@ import sambarfield.com.chunkingHopper.ChunkingHopper;
 import sambarfield.com.chunkingHopper.config.constants.Permissions;
 import sambarfield.com.chunkingHopper.gui.BaseGui;
 import sambarfield.com.chunkingHopper.model.Collector;
+import sambarfield.com.chunkingHopper.visualisation.BoundaryVisualisation;
 
 import java.util.Collections;
 import java.util.List;
@@ -159,7 +160,7 @@ public class CollectorMainMenu extends BaseGui {
                                 return;
                             }
 
-                            plugin.getVisualizationService().toggle(player, collector);
+                            plugin.getVisualizationService().toggle(player, new BoundaryVisualisation(collector));
                             player.closeInventory();
                         })
         );

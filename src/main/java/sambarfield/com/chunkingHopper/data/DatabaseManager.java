@@ -18,10 +18,9 @@ public class DatabaseManager {
     public DatabaseManager(ChunkingHopper plugin) {
         this.plugin = plugin;
         this.logger = plugin.getLogger();
-        setupDatabase();
     }
 
-    public void setupDatabase() {
+    public boolean connect() {
         try {
             HikariConfig config = new HikariConfig();
             config.setJdbcUrl(String.format("jdbc:mysql://%s:%s/%s",
@@ -46,15 +45,15 @@ public class DatabaseManager {
 
             this.dataSource = new HikariDataSource(config);
             logger.info("Successfully established connection pool to database.");
-
-            createTables();
+            return true;
 
         } catch (Exception e) {
-            logger.log(Level.SEVERE, "Could not initialize database connection! Check your credentials.", e);
+            logger.log(Level.WARNING, "Could not connect to database.");
+            return false;
         }
     }
 
-    private void createTables() {
+    public void setupDatabase() {
         // Paper can serialize an ItemStack array into bytes, so we can use LONGBLOB to store the filter
         String sql = "CREATE TABLE IF NOT EXISTS collectors (" +
                 "uuid VARCHAR(36) PRIMARY KEY, " +
