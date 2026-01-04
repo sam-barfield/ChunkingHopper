@@ -24,7 +24,6 @@ import sambarfield.com.chunkingHopper.tasks.ItemScannerTask;
  * TODO:
  *  - soft fail if db connection fails and just stay disabled, cuz need to gen config for first time potentially.
  *  - Permission functionality works check
- *  - helper to update pdc state like PDCHelper.updateState
  *  - filter hoppers
  *  - skyblock integration for boundary checking and allowing island members to acccess collector
  *  - change linker stick to a hoe

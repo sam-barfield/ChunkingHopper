@@ -6,7 +6,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.persistence.PersistentDataType;
 import sambarfield.com.chunkingHopper.ChunkingHopper;
 import sambarfield.com.chunkingHopper.config.constants.Permissions;
 import sambarfield.com.chunkingHopper.model.ChunkKey;
@@ -46,9 +45,7 @@ public class BlockHandlerListener implements Listener {
 
         // Can use Block PDC for instant lookup
         if (event.getBlock().getState() instanceof TileState state) {
-            state.getPersistentDataContainer().set(plugin.getItemManager().getCollectorItem().getCollectorUuidKey(),
-                    PersistentDataType.STRING, id.toString());
-            state.update();
+            plugin.getItemManager().getCollectorItem().updateStateWithUuid(state, collector);
         }
     }
 
@@ -56,11 +53,9 @@ public class BlockHandlerListener implements Listener {
     public void onBreak(BlockBreakEvent event) {
         if (!(event.getBlock().getState() instanceof TileState state)) return;
 
-        String idStr = state.getPersistentDataContainer().get(plugin.getItemManager().getCollectorItem().getCollectorUuidKey(),
-                PersistentDataType.STRING);
-        if (idStr == null) return;
+        UUID id = plugin.getItemManager().getCollectorItem().getCollectorUuidFromState(state);
+        if (id == null) return;
 
-        UUID id = UUID.fromString(idStr);
         Collector collector = plugin.getSpatialIndex().getById(id);
 
         if (collector == null) {

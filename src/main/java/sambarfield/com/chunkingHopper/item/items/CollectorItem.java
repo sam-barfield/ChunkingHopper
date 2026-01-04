@@ -11,6 +11,8 @@ import org.bukkit.persistence.PersistentDataType;
 import sambarfield.com.chunkingHopper.ChunkingHopper;
 import sambarfield.com.chunkingHopper.model.Collector;
 
+import java.util.UUID;
+
 public class CollectorItem {
     private final ChunkingHopper plugin;
     private final NamespacedKey collectorKey;
@@ -64,12 +66,16 @@ public class CollectorItem {
         plugin.getCollectorDao().save(collector);
     }
 
-    public NamespacedKey getCollectorUuidKey() {
-        return collectorIdKey;
+    public UUID getCollectorUuidFromState(TileState state) {
+        String id = state.getPersistentDataContainer().get(collectorIdKey, PersistentDataType.STRING);
+        if (id == null) return null;
+        return UUID.fromString(id);
     }
 
-    public NamespacedKey getLevelKey() {
-        return levelKey;
+    public void updateStateWithUuid(TileState state, Collector collector) {
+        state.getPersistentDataContainer().set(collectorIdKey,
+                PersistentDataType.STRING, collector.getId().toString());
+        state.update();
     }
 
     public void playCollectionEffect(Collector collector) {

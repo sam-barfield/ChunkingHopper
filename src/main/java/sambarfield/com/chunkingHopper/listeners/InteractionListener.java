@@ -12,7 +12,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
-import org.bukkit.persistence.PersistentDataType;
 import sambarfield.com.chunkingHopper.ChunkingHopper;
 import sambarfield.com.chunkingHopper.config.constants.Permissions;
 import sambarfield.com.chunkingHopper.model.Collector;
@@ -46,14 +45,10 @@ public class InteractionListener implements Listener {
         if (player.isSneaking()) {
 
             if (block.getState() instanceof TileState state) {
-                String uuidStr = state.getPersistentDataContainer().get(
-                        plugin.getItemManager().getCollectorItem().getCollectorUuidKey(),
-                        PersistentDataType.STRING
-                );
+                UUID id = plugin.getItemManager().getCollectorItem().getCollectorUuidFromState(state);
 
-                if (uuidStr != null) {
+                if (id != null) {
                     event.setCancelled(true);
-                    UUID id = UUID.fromString(uuidStr);
 
                     Collector collector = plugin.getSpatialIndex().getById(id);
                     if (collector != null) {
@@ -75,10 +70,9 @@ public class InteractionListener implements Listener {
         Collector clickedCollector = null;
 
         if (block.getState() instanceof TileState state) {
-            String uuidStr = state.getPersistentDataContainer().get(plugin.getItemManager().getCollectorItem().getCollectorUuidKey(), PersistentDataType.STRING);
+            UUID id = plugin.getItemManager().getCollectorItem().getCollectorUuidFromState(state);
 
-            if (uuidStr != null) {
-                UUID id = UUID.fromString(uuidStr);
+            if (id != null) {
                 clickedCollector = plugin.getSpatialIndex().getById(id);
             }
         }
