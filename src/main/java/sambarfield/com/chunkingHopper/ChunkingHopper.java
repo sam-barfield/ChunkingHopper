@@ -27,12 +27,10 @@ import sambarfield.com.chunkingHopper.tasks.ItemScannerTask;
  *  - helper to update pdc state like PDCHelper.updateState
  *  - filter hoppers
  *  - skyblock integration for boundary checking and allowing island members to acccess collector
- *  - upgrade cost lore still present on max level
  *  - change linker stick to a hoe
  *  - configurable block range for linking chests to collectors
  *  - check worldguard compatibility, trying to place or break a collector and trying to link in a protected area should not be possible
  *  - items thrown into a collectors chunk are not picked up by item scanner
- *  - collection effect plays on both collectors in chunk even if only one of them picked up an item.
  *  - upgrades disabled > manage menu > open collector menu > layout is not symmetrical (but buttons listed are correct)
  */
 public final class ChunkingHopper extends JavaPlugin {

@@ -92,14 +92,13 @@ public class CollectorMainMenu extends BaseGui {
                 ItemBuilder.from(isMax ? Material.NETHER_STAR : Material.EMERALD)
                         .name(plugin.getMessage(isMax ? "upgradeButtonTitleMaxed" : "upgradeButtonTitle"))
                         .lore(plugin.getMessage("upgradeButtonLore", Placeholder.unparsed("range", isMax ? "3x3 Chunks" : "1x1 Chunk")),
-                                plugin.getMessage("upgradeButtonLorePrice", Placeholder.unparsed("upgrade_cost", String.valueOf(upgradeCost))))
+                                !isMax ? plugin.getMessage("upgradeButtonLorePrice", Placeholder.unparsed("upgrade_cost", String.valueOf(upgradeCost))) : null)
                         .asGuiItem(event -> handleUpgrade(player, collector, isMax, upgradeCost)));
     }
 
     private void handleUpgrade(Player player, Collector collector, boolean isMax, int cost) {
         if (isMax) return;
 
-        // Use a service or helper for the actual logic to keep GUI clean
         if (!Bukkit.getPluginManager().isPluginEnabled("PlayerPoints")) {
             player.sendMessage(plugin.getMessage("upgradesUnavailablePP"));
             return;
@@ -118,9 +117,10 @@ public class CollectorMainMenu extends BaseGui {
 
         // Moved the Upgrading and PDC Logic to ItemManager
         plugin.getItemManager().getCollectorItem().upgradeInWorld(collector);
-
         player.sendMessage(plugin.getMessage("upgradeSuccess", Placeholder.unparsed("range", "3x3 Chunks")));
-        open(player, collector, manageMode); // Refresh
+
+        // Refresh
+        open(player, collector, manageMode);
     }
 
     // Collector Filter Button
