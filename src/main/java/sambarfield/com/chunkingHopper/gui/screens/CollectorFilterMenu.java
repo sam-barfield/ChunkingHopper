@@ -52,9 +52,7 @@ public class CollectorFilterMenu extends BaseGui {
         gui.setItem(6, 2, ItemBuilder.from(Material.PAPER)
                 .name(Component.text("Back").color(NamedTextColor.WHITE).decoration(TextDecoration.ITALIC, false))
                 .lore(Component.text("Go back to menu").color(NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false))
-                .asGuiItem(event -> {
-                    plugin.getGuiManager().openCollectorMenu(player, collector, isManage);
-                })
+                .asGuiItem(event -> plugin.getGuiManager().openCollectorMenu(player, collector, isManage))
         );
 
         // Handle Player Inventory Clicks

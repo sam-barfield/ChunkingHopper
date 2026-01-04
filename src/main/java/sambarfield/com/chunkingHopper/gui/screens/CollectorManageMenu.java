@@ -92,13 +92,14 @@ public class CollectorManageMenu extends BaseGui {
             };
 
             gui.addItem(
-                ItemBuilder.from(Material.HOPPER)
+                ItemBuilder.from(collector.isFullOnLastPickup() ? Material.FURNACE_MINECART : Material.HOPPER_MINECART)
                     .name(plugin.getMessage("manageCollectorName", Placeholder.unparsed("collector_name", collector.getName())).decoration(TextDecoration.ITALIC, false))
                     .lore(
                         plugin.getMessage("manageCollectorLore", placeholders),
                         plugin.getMessage("manageCollectorLore2", placeholders),
                         plugin.getMessage("manageCollectorLore3", placeholders),
-                        plugin.getMessage("manageCollectorLore4", placeholders)
+                        plugin.getMessage("manageCollectorLore4", placeholders),
+                        collector.isFullOnLastPickup() ? Component.text("Collect Failed - Storage Full").color(NamedTextColor.RED).decoration(TextDecoration.ITALIC, false) : null
                     )
                     .asGuiItem(event -> plugin.getGuiManager().openCollectorMenu(player, collector, true))
             );

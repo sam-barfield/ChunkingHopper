@@ -70,6 +70,7 @@ public class CollectionEngine {
                     totalToMove -= actuallyAdded;
 
                     // If we couldn't even fit the whole substack, this chest is full.
+                    collector.setFullOnLastPickup(true);
                     break;
                 }
             }

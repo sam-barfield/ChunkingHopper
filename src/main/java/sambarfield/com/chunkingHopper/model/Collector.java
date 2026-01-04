@@ -14,6 +14,7 @@ public class Collector {
     private Location linkedChest;
     private int level;
     private final CollectorStats stats = new CollectorStats();
+    private boolean fullOnLastPickup = false;
 
     public Collector(UUID id, UUID owner, Location location) {
         this.id = id;
@@ -65,5 +66,13 @@ public class Collector {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public boolean isFullOnLastPickup() {
+        return fullOnLastPickup;
+    }
+
+    public void setFullOnLastPickup(boolean fullOnLastPickup) {
+        this.fullOnLastPickup = fullOnLastPickup;
     }
 }
