@@ -51,18 +51,18 @@ public class CollectorMainMenu extends BaseGui {
             setupLinkerButton(gui, player, collector);
         }
 
-        setupNameCollectorButton(gui, player, collector);
+        setupRenameButton(gui, player, collector);
 
         gui.open(player);
     }
 
-    private void setupNameCollectorButton(Gui gui, Player player, Collector collector) {
+    private void setupRenameButton(Gui gui, Player player, Collector collector) {
         gui.setItem(19,
             ItemBuilder.from(Material.NAME_TAG)
                     .name(plugin.getMessage("renameButtonTitle").decoration(TextDecoration.ITALIC, false))
                     .lore(plugin.getMessage("renameButtonLore", Placeholder.unparsed("collector_name", collector.getName())))
                     .asGuiItem(event -> new AnvilGUI.Builder()
-                            .onClose(stateSnapshot -> gui.open(player))
+                            .onClose(stateSnapshot -> open(player, collector, manageMode))
                             .onClick((slot, stateSnapshot) -> {
                                 if (slot == AnvilGUI.Slot.OUTPUT) {
                                     collector.setName(stateSnapshot.getText());
@@ -72,6 +72,7 @@ public class CollectorMainMenu extends BaseGui {
                                     plugin.getSpatialIndex().updateCollector(collector);
 
                                     player.sendMessage(plugin.getMessage("renameSuccess", Placeholder.unparsed("new_name", stateSnapshot.getText())));
+
                                     return List.of(AnvilGUI.ResponseAction.close());
                                 }
                                 return Collections.emptyList();
