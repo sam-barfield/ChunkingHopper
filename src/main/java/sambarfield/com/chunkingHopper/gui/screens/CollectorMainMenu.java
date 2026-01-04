@@ -2,21 +2,30 @@ package sambarfield.com.chunkingHopper.gui.screens;
 
 import dev.triumphteam.gui.builder.item.ItemBuilder;
 import dev.triumphteam.gui.guis.Gui;
+import dev.triumphteam.gui.guis.GuiItem;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import net.wesjd.anvilgui.AnvilGUI;
 import org.black_ixx.playerpoints.PlayerPoints;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import sambarfield.com.chunkingHopper.ChunkingHopper;
 import sambarfield.com.chunkingHopper.config.constants.Permissions;
 import sambarfield.com.chunkingHopper.gui.BaseGui;
 import sambarfield.com.chunkingHopper.model.Collector;
+import sambarfield.com.chunkingHopper.utils.ChunkUtils;
+import sambarfield.com.chunkingHopper.utils.InventoryUtils;
 import sambarfield.com.chunkingHopper.visualisation.BoundaryVisualisation;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -32,69 +41,83 @@ public class CollectorMainMenu extends BaseGui {
 
         Gui gui = Gui.gui()
                 .title(plugin.getMessage("mainMenuTitle", Placeholder.unparsed("collector_name", collector.getName())))
-                .rows(4)
+                .rows(6)
                 .disableAllInteractions()
                 .create();
 
+        gui.getFiller().fillBottom(ItemBuilder.from(Material.BLACK_STAINED_GLASS_PANE).name(Component.empty()).asGuiItem());
+
+        List<GuiItem> buttons = new ArrayList<>();
+
         if (plugin.getConfigManager().getCollector().isAllowUpgrades()) {
-            setupUpgradeButton(gui, player, collector);
+            buttons.add(getUpgradeButton(player, collector));
         }
 
-        setupFilterButton(gui, player, collector);
-        setupLinkInfoButton(gui, collector);
+        buttons.add(getFilterButton(player, collector));
+        buttons.add(getLinkInfoButton(collector));
 
         if (manageMode && Permissions.TELEPORT.has(player)) {
-            setupTeleportButton(gui, player, collector);
+            buttons.add(getTeleportButton(player, collector));
         }
 
         if (!manageMode) {
-            setupVisualiseButton(gui, player, collector);
-            setupLinkerButton(gui, player);
+            buttons.add(getVisualiseButton(player, collector));
+            buttons.add(getLinkerButton(player));
         }
 
-        setupRenameButton(gui, player, collector);
+        buttons.add(getRenameButton(player, collector));
+
+        buttons.add(getStatsButton(collector));
+
+        // Space buttons out nicely
+        addItemEveryOtherSlot(gui, 2, 9, buttons);
+        addItemEveryOtherSlot(gui, 4, 9, buttons);
+
+        gui.setItem(6, 8, getRefreshButton(player, collector));
+
+        if (isManage) {
+            gui.setItem(6, 2, getBackButton(player));
+        }
 
         gui.open(player);
     }
 
-    private void setupRenameButton(Gui gui, Player player, Collector collector) {
-        gui.setItem(19,
-            ItemBuilder.from(Material.NAME_TAG)
-                    .name(plugin.getMessage("renameButtonTitle").decoration(TextDecoration.ITALIC, false))
-                    .lore(plugin.getMessage("renameButtonLore", Placeholder.unparsed("collector_name", collector.getName())))
-                    .asGuiItem(event -> new AnvilGUI.Builder()
-                            .onClose(stateSnapshot -> open(player, collector, manageMode))
-                            .onClick((slot, stateSnapshot) -> {
-                                if (slot == AnvilGUI.Slot.OUTPUT) {
-                                    collector.setName(stateSnapshot.getText());
+    private GuiItem getRenameButton(Player player, Collector collector) {
+        return ItemBuilder.from(Material.NAME_TAG)
+            .name(plugin.getMessage("renameButtonTitle").decoration(TextDecoration.ITALIC, false))
+            .lore(plugin.getMessage("renameButtonLore", Placeholder.unparsed("collector_name", collector.getName())))
+            .asGuiItem(event -> new AnvilGUI.Builder()
+                .onClose(stateSnapshot -> open(player, collector, manageMode))
+                .onClick((slot, stateSnapshot) -> {
+                    if (slot == AnvilGUI.Slot.OUTPUT) {
+                        collector.setName(stateSnapshot.getText());
 
-                                    // Save & update index
-                                    plugin.getCollectorDao().save(collector);
-                                    plugin.getCollectorIndex().updateCollector(collector);
+                        // Save & update index
+                        plugin.getCollectorDao().save(collector);
+                        plugin.getCollectorIndex().updateCollector(collector);
 
-                                    player.sendMessage(plugin.getMessage("renameSuccess", Placeholder.unparsed("new_name", stateSnapshot.getText())));
+                        player.sendMessage(plugin.getMessage("renameSuccess", Placeholder.unparsed("new_name", stateSnapshot.getText())));
 
-                                    return List.of(AnvilGUI.ResponseAction.close());
-                                }
-                                return Collections.emptyList();
-                            })
-                            .text(collector.getName())
-                            .title("Rename Collector")
-                            .plugin(plugin)
-                            .open(player)));
+                        return List.of(AnvilGUI.ResponseAction.close());
+                    }
+                    return Collections.emptyList();
+                })
+                .text(collector.getName())
+                .title("Rename Collector")
+                .plugin(plugin)
+                .open(player));
     }
 
     // Upgrade Collector Button
-    private void setupUpgradeButton(Gui gui, Player player, Collector collector) {
+    private GuiItem getUpgradeButton(Player player, Collector collector) {
         boolean isMax = collector.getLevel() >= 2;
         int upgradeCost = plugin.getConfigManager().getCollector().getUpgradeCreditCost();
 
-        gui.setItem(10,
-                ItemBuilder.from(isMax ? Material.NETHER_STAR : Material.EMERALD)
-                        .name(plugin.getMessage(isMax ? "upgradeButtonTitleMaxed" : "upgradeButtonTitle"))
-                        .lore(plugin.getMessage("upgradeButtonLore", Placeholder.unparsed("range", isMax ? "3x3 Chunks" : "1x1 Chunk")),
-                                !isMax ? plugin.getMessage("upgradeButtonLorePrice", Placeholder.unparsed("upgrade_cost", String.valueOf(upgradeCost))) : null)
-                        .asGuiItem(event -> handleUpgrade(player, collector, isMax, upgradeCost)));
+        return ItemBuilder.from(isMax ? Material.NETHER_STAR : Material.EMERALD)
+            .name(plugin.getMessage(isMax ? "upgradeButtonTitleMaxed" : "upgradeButtonTitle"))
+            .lore(plugin.getMessage("upgradeButtonLore", Placeholder.unparsed("range", isMax ? "3x3 Chunks" : "1x1 Chunk")),
+                    !isMax ? plugin.getMessage("upgradeButtonLorePrice", Placeholder.unparsed("upgrade_cost", String.valueOf(upgradeCost))) : null)
+            .asGuiItem(event -> handleUpgrade(player, collector, isMax, upgradeCost));
     }
 
     private void handleUpgrade(Player player, Collector collector, boolean isMax, int cost) {
@@ -125,88 +148,117 @@ public class CollectorMainMenu extends BaseGui {
     }
 
     // Collector Filter Button
-    private void setupFilterButton(Gui gui, Player player, Collector collector) {
-        gui.setItem(12, ItemBuilder.from(Material.HOPPER)
-                .name(plugin.getMessage("itemFilterButton"))
-                .lore(plugin.getMessage("itemFilterButtonLore",
-                        Placeholder.unparsed("filter_mode",
-                                collector.getFilter().isWhitelist() ? "Whitelist" : "Blacklist")))
-                .asGuiItem(event -> plugin.getGuiManager().openCollectorFilterMenu(player, collector, false)));
+    private GuiItem getFilterButton(Player player, Collector collector) {
+        return ItemBuilder.from(Material.HOPPER)
+            .name(plugin.getMessage("itemFilterButton"))
+            .lore(plugin.getMessage("itemFilterButtonLore",
+                Placeholder.unparsed("filter_mode",
+                    collector.getFilter().isWhitelist() ? "Whitelist" : "Blacklist")))
+            .asGuiItem(event -> plugin.getGuiManager().openCollectorFilterMenu(player, collector, false));
     }
 
     // Storage Link Status Button
-    private void setupLinkInfoButton(Gui gui, Collector collector) {
+    private GuiItem getLinkInfoButton(Collector collector) {
         // Link Information
-        String chestLocation = collector.getLinkedChest() == null
-                ? "None"
-                : collector.getLinkedChest().getBlockX() + ", " + collector.getLinkedChest().getBlockY() + ", " + collector.getLinkedChest().getBlockZ();
+        Location linkedChest = collector.getLinkedChest();
 
-        gui.setItem(14,
-                ItemBuilder.from(Material.CHEST)
-                        .name(plugin.getMessage("linkedStorageButtonTitle", Placeholder.unparsed("storage_location", chestLocation)))
-                        .lore(plugin.getMessage("linkedStorageButtonLore", Placeholder.unparsed("storage_location", chestLocation)))
-                        .asGuiItem());
+        String chestLocation = linkedChest == null
+                ? "None"
+                : linkedChest.getBlockX() + ", " + linkedChest.getBlockY() + ", " + linkedChest.getBlockZ();
+
+        Inventory linkedChestInventory = ChunkUtils.loadContainerInventory(linkedChest, plugin);
+        String chestFullness = linkedChestInventory == null ? "--" : InventoryUtils.getInventoryFullnessString(linkedChestInventory);
+
+        TagResolver[] placeholders = {
+                Placeholder.unparsed("storage_location", chestLocation),
+                Placeholder.unparsed("storage_fullness", chestFullness),
+        };
+
+        return ItemBuilder.from(Material.CHEST)
+            .name(plugin.getMessage("linkedStorageButtonTitle", placeholders))
+            .lore(plugin.getMessage("linkedStorageButtonLore1", placeholders),
+                    plugin.getMessage("linkedStorageButtonLore2", placeholders))
+            .asGuiItem();
     }
 
     // Visualise Collector Range Button
-    private void setupVisualiseButton(Gui gui, Player player, Collector collector) {
-        gui.setItem(16,
-                ItemBuilder.from(Material.ENDER_EYE)
-                        .name(plugin.getMessage("visualiseRangeButtonTitle"))
-                        .lore(plugin.getMessage("visualiseRangeButtonLore"))
-                        .asGuiItem(event -> {
-                            if (!plugin.getConfigManager().getCollector().isAllowCollectorVisualisation()) {
-                                player.sendMessage(plugin.getMessage("visualiseRangeDisabledInConfig"));
-                                return;
-                            }
+    private GuiItem getVisualiseButton(Player player, Collector collector) {
+        return ItemBuilder.from(Material.ENDER_EYE)
+            .name(plugin.getMessage("visualiseRangeButtonTitle"))
+            .lore(plugin.getMessage("visualiseRangeButtonLore"))
+            .asGuiItem(event -> {
+                if (!plugin.getConfigManager().getCollector().isAllowCollectorVisualisation()) {
+                    player.sendMessage(plugin.getMessage("visualiseRangeDisabledInConfig"));
+                    return;
+                }
 
-                            plugin.getVisualizationService().toggle(player, new BoundaryVisualisation(collector));
-                            player.closeInventory();
-                        })
-        );
+                plugin.getVisualizationService().toggle(player, new BoundaryVisualisation(collector));
+                player.closeInventory();
+            });
     }
 
-    private void setupTeleportButton(Gui gui, Player player, Collector collector) {
-        gui.setItem(16,
-                ItemBuilder.from(Material.ENDER_PEARL)
-                        .name(plugin.getMessage("manageCollectorTeleportName"))
-                        .lore(plugin.getMessage("manageCollectorTeleportLore"))
-                        .asGuiItem(event -> {
-                            player.teleport(collector.getLocation());
-                            player.closeInventory();
-                        })
-        );
+    private GuiItem getTeleportButton(Player player, Collector collector) {
+        return ItemBuilder.from(Material.ENDER_PEARL)
+            .name(plugin.getMessage("manageCollectorTeleportName"))
+            .lore(plugin.getMessage("manageCollectorTeleportLore"))
+            .asGuiItem(event -> {
+                player.teleport(collector.getLocation());
+                player.closeInventory();
+            });
     }
 
     // Linker Stick Retrieval Button
-    private void setupLinkerButton(Gui gui, Player player) {
-        // Linker can go into the upgrade slot if upgrades are disabled to keep the interface symmetrical
-        int slot = plugin.getConfigManager().getCollector().isAllowUpgrades() ? 31 : 10;
+    private GuiItem getLinkerButton(Player player) {
+        return ItemBuilder.from(Material.STICK)
+            .name(plugin.getMessage("linkerStickButtonTitle"))
+            .lore(plugin.getMessage("linkerStickButtonLore"))
+            .glow(true)
+            .asGuiItem(event -> {
+                if (!plugin.getConfigManager().getCollector().isAllowLinkRetrieval()) {
+                    player.sendMessage(plugin.getMessage("linkerRetrievalDisabled"));
+                    return;
+                }
 
-        gui.setItem(slot,
-                ItemBuilder.from(Material.STICK)
-                        .name(plugin.getMessage("linkerStickButtonTitle"))
-                        .lore(plugin.getMessage("linkerStickButtonLore"))
-                        .glow(true)
-                        .asGuiItem(event -> {
-                            if (!plugin.getConfigManager().getCollector().isAllowLinkRetrieval()) {
-                                player.sendMessage(plugin.getMessage("linkerRetrievalDisabled"));
-                                return;
-                            }
+                ItemStack linkerStick = plugin.getItemManager().getLinkerItem().create();
 
-                            ItemStack linkerStick = plugin.getItemManager().getLinkerItem().create();
+                // Add to inventory and handle leftovers
+                var leftovers = player.getInventory().addItem(linkerStick);
 
-                            // Add to inventory and handle leftovers
-                            var leftovers = player.getInventory().addItem(linkerStick);
+                if (leftovers.isEmpty()) {
+                    player.sendMessage(plugin.getMessage("linkerRetrieved"));
+                } else {
+                    player.sendMessage(plugin.getMessage("linkerRetrievalFailedFullInventory"));
+                }
 
-                            if (leftovers.isEmpty()) {
-                                player.sendMessage(plugin.getMessage("linkerRetrieved"));
-                            } else {
-                                player.sendMessage(plugin.getMessage("linkerRetrievalFailedFullInventory"));
-                            }
+                player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, 1.0f, 1.0f);
+            });
+    }
 
-                            player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, 1.0f, 1.0f);
-                        })
-        );
+    // Collector stats button
+    private GuiItem getStatsButton(Collector collector) {
+        TagResolver[] placeholders = {
+                Placeholder.unparsed("rate_second", collector.getStats().getItemsPerSecond().toString()),
+                Placeholder.unparsed("rate_minute", collector.getStats().getItemsPerMinute().toString()),
+        };
+
+        return ItemBuilder.from(Material.GRINDSTONE)
+            .name(plugin.getMessage("collectorStatusButtonTitle"))
+            .lore(plugin.getMessage("collectorStatusButtonLore1", placeholders),
+                    plugin.getMessage("collectorStatusButtonLore2", placeholders))
+            .asGuiItem();
+    }
+
+    // Refresh menu button
+    private GuiItem getRefreshButton(Player player, Collector collector) {
+        return ItemBuilder.from(Material.CLOCK)
+            .name(plugin.getMessage("refreshButtonTitle"))
+            .asGuiItem(event -> open(player, collector, manageMode));
+    }
+
+    private GuiItem getBackButton(Player player) {
+        return ItemBuilder.from(Material.PAPER)
+            .name(Component.text("Back").color(NamedTextColor.WHITE).decoration(TextDecoration.ITALIC, false))
+            .lore(Component.text("Go back to menu").color(NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false))
+            .asGuiItem(event -> plugin.getGuiManager().openCollectorManagerMenu(player));
     }
 }

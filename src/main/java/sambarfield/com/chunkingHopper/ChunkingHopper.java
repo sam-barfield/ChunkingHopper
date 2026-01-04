@@ -28,7 +28,13 @@ import sambarfield.com.chunkingHopper.tasks.TaskManager;
  *  - configurable block range for linking chests to collectors
  *  - check worldguard compatibility, trying to place or break a collector and trying to link in a protected area should not be possible
  *  - items thrown into a collectors chunk are not picked up by item scanner
- *  - upgrades disabled > manage menu > open collector menu > layout is not symmetrical (but buttons listed are correct)
+ *  - add max collectors per player config option and check
+ *  - imrpove particle effect of boundaryvisual
+ *  - write a feature list in readme
+ *  - integration with shop plugin to see how much money the linked chest is making if its a sell chest
+ *  - carry out performance profiling
+ *  - support updating existing config and db if config values or db changes on update
+ *
  */
 public final class ChunkingHopper extends JavaPlugin {
     private DatabaseManager dbManager;

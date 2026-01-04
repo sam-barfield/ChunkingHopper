@@ -57,7 +57,8 @@ messages:
   filterIsFull: "<red>The filter is full."
 
   linkedStorageButtonTitle: "<italic:false><white>Linked Storage"
-  linkedStorageButtonLore: "<italic:false><gray>Target: <aqua><storage_location></aqua>"
+  linkedStorageButtonLore1: "<italic:false><gray>Target: <aqua><storage_location></aqua>"
+  linkedStorageButtonLore2: "<italic:false><gray>Fullness: <aqua><storage_fullness></aqua>"
 
   visualiseRangeButtonTitle: "<italic:false><white>Visualise Range"
   visualiseRangeButtonLore: "<italic:false><gray>Click to toggle visualisation."
@@ -73,6 +74,10 @@ messages:
   renameButtonLore: "<italic:false><gray>Current: <aqua><collector_name></aqua>"
   renameSuccess: "<gray>Collector renamed to <aqua><new_name></aqua>."
 
+  collectorStatusButtonTitle: "<italic:false><white>Collector Status"
+  collectorStatusButtonLore1: "<italic:false><gray>Rate: <aqua><rate_second></aqua> item/s."
+  collectorStatusButtonLore2: "<italic:false><gray>Rate: <aqua><rate_minute></aqua> item/min."
+
   manageMenuTitle: "<dark_gray><player_name> - Manage"
   manageCollectorName: "<aqua><collector_name>"
   manageCollectorLore: "<italic:false><gray>Level: <aqua><level></aqua>"
@@ -82,3 +87,4 @@ messages:
   manageCollectorTeleportName: "<italic:false><white>Teleport"
   manageCollectorTeleportLore: "<italic:false><gray>Teleport to this collector."
 
+  refreshButtonTitle: "<italic:false><white>Refresh"

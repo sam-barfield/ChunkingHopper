@@ -39,7 +39,7 @@ public class CollectorFilterMenu extends BaseGui {
         gui.getFiller().fillBottom(fillerItem);
 
         // Toggle Mode
-        gui.setItem(49, ItemBuilder.from(collector.getFilter().isWhitelist() ? Material.WHITE_CONCRETE : Material.BLACK_CONCRETE)
+        gui.setItem(6, 5, ItemBuilder.from(collector.getFilter().isWhitelist() ? Material.WHITE_CONCRETE : Material.BLACK_CONCRETE)
                 .name(plugin.getMessage("itemFilterModeButtonTitle", Placeholder.unparsed("filter_mode", mode)))
                 .asGuiItem(event -> {
                     collector.getFilter().setWhitelist(!collector.getFilter().isWhitelist());
@@ -49,7 +49,7 @@ public class CollectorFilterMenu extends BaseGui {
                 }));
 
         // Back Button
-        gui.setItem(6, 9, ItemBuilder.from(Material.PAPER)
+        gui.setItem(6, 2, ItemBuilder.from(Material.PAPER)
                 .name(Component.text("Back").color(NamedTextColor.WHITE).decoration(TextDecoration.ITALIC, false))
                 .lore(Component.text("Go back to menu").color(NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false))
                 .asGuiItem(event -> {
