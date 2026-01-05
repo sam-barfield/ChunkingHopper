@@ -1,6 +1,8 @@
 package sambarfield.com.chunkingHopper.model;
 
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.Damageable;
+import org.bukkit.inventory.meta.ItemMeta;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -30,7 +32,31 @@ public class FilterSettings {
         // If empty, either allow everything (whitelist) or deny everything (blacklist)
         if (items.isEmpty()) return whitelist;
 
-        boolean match = items.stream().anyMatch(i -> i.isSimilar(stack));
+        boolean match = items.stream().anyMatch(filterItem -> isSimilarIgnoreDamage(filterItem, stack));
         return whitelist == match;
+    }
+
+    // Damaged tools/armour will not match a full durability filter item of the same type, so this is required.
+    private boolean isSimilarIgnoreDamage(ItemStack filterItem, ItemStack inputItem) {
+        if (filterItem == null || inputItem == null) return false;
+        if (filterItem.getType() != inputItem.getType()) return false;
+
+        // If both the filter and input dont have any meta data then they are likely simple items like stone
+        if (!filterItem.hasItemMeta() && !inputItem.hasItemMeta()) return true;
+
+        ItemMeta filterMeta = filterItem.getItemMeta();
+        ItemMeta inputMeta = inputItem.getItemMeta();
+
+        // If they are damageable items we can sync the damage and then compare.
+        if (filterMeta instanceof Damageable filterDmg && inputMeta instanceof Damageable inputDmg) {
+            Damageable cloneFilterMeta = filterDmg.clone();
+            // Make the filter item damage match the input item
+            cloneFilterMeta.setDamage(inputDmg.getDamage());
+
+            return cloneFilterMeta.equals(inputMeta);
+        }
+
+        // For anything else use the default method
+        return filterItem.isSimilar(inputItem);
     }
 }
