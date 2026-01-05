@@ -1,5 +1,7 @@
 package sambarfield.com.chunkingHopper.service;
 
+import com.bgsoftware.superiorskyblock.api.SuperiorSkyblockAPI;
+import com.bgsoftware.superiorskyblock.api.island.Island;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -11,7 +13,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class LinkerService {
-    private ChunkingHopper plugin;
+    private final ChunkingHopper plugin;
     private final Map<UUID, Collector> linkingSessions = new ConcurrentHashMap<>();
 
     public LinkerService(ChunkingHopper plugin) {
@@ -31,6 +33,25 @@ public class LinkerService {
         if (collector == null) return false;
 
         Location collectorLoc = collector.getLocation();
+
+        // If SuperiorSkyblock2 is present, deny cross island links and invalid permission
+        if (plugin.getSuperiorSkyblockHook().isEnabled()) {
+            Island storageIsland = SuperiorSkyblockAPI.getIslandAt(storageLoc);
+
+            // Since a link is only validated when clicking on the storage medium, we need to check
+            // permission of the island the storage is on
+            if (storageIsland != null && !plugin.getSuperiorSkyblockHook().hasAccess(player, storageLoc)) {
+                player.sendMessage(plugin.getMessage("invalidIslandPrivilege"));
+                return false;
+            }
+
+            Island collectorIsland = SuperiorSkyblockAPI.getIslandAt(collectorLoc);
+
+            if (collectorIsland != null && storageIsland != null && !collectorIsland.equals(storageIsland)) {
+                player.sendMessage(plugin.getMessage("linkInvalidIsland"));
+                return false;
+            }
+        }
 
         // Check the same world
         if (!collectorLoc.getWorld().equals(storageLoc.getWorld())) {

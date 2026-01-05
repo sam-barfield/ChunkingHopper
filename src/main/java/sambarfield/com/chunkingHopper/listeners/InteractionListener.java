@@ -13,7 +13,6 @@ import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import sambarfield.com.chunkingHopper.ChunkingHopper;
-import sambarfield.com.chunkingHopper.config.constants.Permissions;
 import sambarfield.com.chunkingHopper.model.Collector;
 
 import java.util.UUID;
@@ -52,11 +51,11 @@ public class InteractionListener implements Listener {
 
                     Collector collector = plugin.getCollectorIndex().getById(id);
                     if (collector != null) {
-                        if (collector.getOwner().equals(player.getUniqueId()) || Permissions.MANAGER_OTHERS.has(player)) {
+
+                        if (plugin.getItemManager().getCollectorItem().isAllowedAccess(player, collector)) {
                             plugin.getGuiManager().openMainMenu(player, collector);
-                        } else {
-                            player.sendMessage(plugin.getMessage("invalidOwner"));
                         }
+
                     } else {
                         player.sendMessage(plugin.getMessage("collectorDataMissing"));
                     }
@@ -79,6 +78,11 @@ public class InteractionListener implements Listener {
 
         // Start linking with a collector
         if (clickedCollector != null) {
+            // Check permissions
+            if (!plugin.getItemManager().getCollectorItem().isAllowedAccess(player, clickedCollector)) {
+                return;
+            }
+
             plugin.getLinkService().startLinking(player, clickedCollector);
             player.sendMessage(plugin.getMessage("linkerToCollector"));
             return;

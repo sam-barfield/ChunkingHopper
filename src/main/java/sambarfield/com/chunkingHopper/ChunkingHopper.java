@@ -3,16 +3,19 @@ package sambarfield.com.chunkingHopper;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.Bukkit;
+import org.bukkit.World;
 import org.bukkit.plugin.java.JavaPlugin;
 import sambarfield.com.chunkingHopper.command.MainCommand;
 import sambarfield.com.chunkingHopper.config.ConfigManager;
 import sambarfield.com.chunkingHopper.data.DatabaseManager;
 import sambarfield.com.chunkingHopper.data.dao.CollectorDao;
 import sambarfield.com.chunkingHopper.gui.GuiManager;
+import sambarfield.com.chunkingHopper.integration.hooks.SuperiorSkyblockHook;
 import sambarfield.com.chunkingHopper.item.ItemManager;
 import sambarfield.com.chunkingHopper.listeners.BlockHandlerListener;
 import sambarfield.com.chunkingHopper.listeners.InteractionListener;
 import sambarfield.com.chunkingHopper.listeners.ItemCollectionListener;
+import sambarfield.com.chunkingHopper.listeners.WorldLoadListener;
 import sambarfield.com.chunkingHopper.service.LinkerService;
 import sambarfield.com.chunkingHopper.service.VisualisationService;
 import sambarfield.com.chunkingHopper.service.collector.CollectionEngine;
@@ -21,20 +24,14 @@ import sambarfield.com.chunkingHopper.tasks.TaskManager;
 
 /*
  * TODO:
- *  - Permission functionality works check
- *  - filter hoppers
- *  - skyblock integration for boundary checking and allowing island members to acccess collector
- *  - change linker stick to a hoe
- *  - configurable block range for linking chests to collectors
- *  - check worldguard compatibility, trying to place or break a collector and trying to link in a protected area should not be possible
- *  - items thrown into a collectors chunk are not picked up by item scanner
- *  - add max collectors per player config option and check
- *  - imrpove particle effect of boundaryvisual
- *  - write a feature list in readme
- *  - integration with shop plugin to see how much money the linked chest is making if its a sell chest
- *  - carry out performance profiling
- *  - support updating existing config and db if config values or db changes on update
- *
+ *  - 15. filter hoppers
+ *  - 9. preventing linking in worldguard areas, add custom flag to worldguard
+ *  - 14. items thrown into a collectors chunk are not picked up by item scanner
+ *  - 12. write a feature list in readme
+ *  - 10. integration with shop plugin to see how much money the linked chest is making if its a sell chest
+ *  - 11. support updating existing config and db if config values or db changes on update
+ *  - 13. flesh out permissions yml
+ *  - Store last known owner name in db with collector and ensure it is kept up to date with onJoin event, then replace usage in collector gui
  */
 public final class ChunkingHopper extends JavaPlugin {
     private DatabaseManager dbManager;
@@ -47,6 +44,7 @@ public final class ChunkingHopper extends JavaPlugin {
     private ItemManager itemManager;
     private GuiManager guiManager;
     private TaskManager taskManager;
+    private SuperiorSkyblockHook superiorSkyblockHook;
 
     @Override
     public void onEnable() {
@@ -60,6 +58,7 @@ public final class ChunkingHopper extends JavaPlugin {
         this.itemManager = new ItemManager(this);
         this.guiManager = new GuiManager(this);
         this.taskManager = new TaskManager(this);
+        this.superiorSkyblockHook = new SuperiorSkyblockHook(this);
 
         if (this.dbManager.connect()) {
             this.dbManager.setupDatabase();
@@ -70,9 +69,16 @@ public final class ChunkingHopper extends JavaPlugin {
             return;
         }
 
-        // Load collectors from database
-        collectorDao.loadAll().forEach(collectorIndex::register);
-        this.getLogger().info("Loaded " + collectorIndex.getByIdIndexSize() + " collectors.");
+        /*
+            Load collectors from db
+
+            Note: Worlds loaded by plugins are unlikely to be available yet, so
+            there's a separate world load listener that'll also load collectors from
+            the db.
+         */
+        for (World world : Bukkit.getWorlds()) {
+            collectorDao.loadForWorld(world).forEach(collectorIndex::register);
+        }
 
         // Register events
         registerListeners();
@@ -116,6 +122,7 @@ public final class ChunkingHopper extends JavaPlugin {
         pm.registerEvents(new BlockHandlerListener(this), this);
         pm.registerEvents(new InteractionListener(this), this);
         pm.registerEvents(new ItemCollectionListener(this), this);
+        pm.registerEvents(new WorldLoadListener(this), this);
     }
 
     // Get message helper
@@ -161,5 +168,9 @@ public final class ChunkingHopper extends JavaPlugin {
 
     public CollectionEngine getCollectionEngine() {
         return collectionEngine;
+    }
+
+    public SuperiorSkyblockHook getSuperiorSkyblockHook() {
+        return superiorSkyblockHook;
     }
 }

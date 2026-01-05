@@ -20,7 +20,7 @@ public class BlockHandlerListener implements Listener {
         this.plugin = plugin;
     }
 
-    @EventHandler(ignoreCancelled = true)
+    @EventHandler
     public void onPlace(BlockPlaceEvent event) {
         ItemStack itemUsed = event.getItemInHand();
         if (!plugin.getItemManager().getCollectorItem().isInstance(event.getItemInHand())) return;
@@ -59,7 +59,7 @@ public class BlockHandlerListener implements Listener {
         }
     }
 
-    @EventHandler(ignoreCancelled = true)
+    @EventHandler
     public void onBreak(BlockBreakEvent event) {
         if (!(event.getBlock().getState() instanceof TileState state)) return;
 

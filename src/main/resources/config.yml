@@ -44,6 +44,9 @@ messages:
   linkInvalidWorld: "<red>You cannot link across different worlds."
   linkInvalidDistance: "<red>Storage link distance of <distance> is too far. Max is <max_distance>."
 
+  invalidIslandPrivilege: "<red>Access denied. Ask island owner to grant you permission."
+  linkInvalidIsland: "<red>You cannot link across different islands."
+
   mainMenuTitle: "<collector_name> - Settings"
   upgradeButtonTitle: "<italic:false><white>Upgrade to <aqua>Level 2</aqua>"
   upgradeButtonTitleMaxed: "<italic:false><white>Max Level"
@@ -80,8 +83,9 @@ messages:
   renameSuccess: "<gray>Collector renamed to <aqua><new_name></aqua>."
 
   collectorStatusButtonTitle: "<italic:false><white>Collector Status"
-  collectorStatusButtonLore1: "<italic:false><gray>Rate: <aqua><rate_second></aqua> item/s."
-  collectorStatusButtonLore2: "<italic:false><gray>Rate: <aqua><rate_minute></aqua> item/min."
+  collectorStatusButtonLore1: "<italic:false><gray>Owner: <aqua><owner_name></aqua>"
+  collectorStatusButtonLore2: "<italic:false><gray>Rate: <aqua><rate_second></aqua> item/s."
+  collectorStatusButtonLore3: "<italic:false><gray>Rate: <aqua><rate_minute></aqua> item/min."
 
   manageMenuTitle: "<dark_gray><player_name> - Manage"
   manageCollectorName: "<aqua><collector_name>"

@@ -59,11 +59,14 @@ public class CollectorDao {
         }
     }
 
-    public List<Collector> loadAll() {
+    public List<Collector> loadForWorld(World loadedWorld) {
         List<Collector> list = new ArrayList<>();
-        String sql = "SELECT * FROM collectors";
+        String sql = "SELECT * FROM collectors WHERE world = ?";
 
-        try (Connection conn = plugin.getDbManager().getConnection(); Statement stmt = conn.createStatement(); ResultSet rs = stmt.executeQuery(sql)) {
+        try (Connection conn = plugin.getDbManager().getConnection(); PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, loadedWorld.getName());
+            ResultSet rs = pstmt.executeQuery();
+
             while (rs.next()) {
                 World world = Bukkit.getWorld(rs.getString("world"));
                 if (world == null) continue;
@@ -92,6 +95,7 @@ public class CollectorDao {
 
                 list.add(collector);
             }
+            plugin.getLogger().info("Loaded " + list.size() + " collectors from database for world '" + loadedWorld.getName() + "'");
         } catch (SQLException e) {
             plugin.getLogger().severe("Error loading collectors from database: " + e.getMessage());
         }

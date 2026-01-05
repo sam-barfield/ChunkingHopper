@@ -5,10 +5,12 @@ import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.block.TileState;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import sambarfield.com.chunkingHopper.ChunkingHopper;
+import sambarfield.com.chunkingHopper.config.constants.Permissions;
 import sambarfield.com.chunkingHopper.model.Collector;
 
 import java.util.UUID;
@@ -84,5 +86,30 @@ public class CollectorItem {
         World world = effectLoc.getWorld();
         world.spawnParticle(Particle.HAPPY_VILLAGER, effectLoc, 3, 0.2, 0.1, 0.2, 0.02);
         world.playSound(effectLoc, Sound.ENTITY_ITEM_PICKUP, 0.3f, 1.5f);
+    }
+
+    public boolean isAllowedAccess(Player player, Collector collector) {
+        // Allow if the player owns this collector
+        if (collector.getOwner().equals(player.getUniqueId())) {
+            return true;
+        };
+
+        // Allow if the player has manage_others permission
+        if (Permissions.MANAGER_OTHERS.has(player)) {
+            return true;
+        }
+
+        // Check island privileges if the collector is on an island
+        if (plugin.getSuperiorSkyblockHook().isEnabled() && plugin.getSuperiorSkyblockHook().onAnIsland(collector.getLocation())) {
+            if (!plugin.getSuperiorSkyblockHook().hasAccess(player, collector.getLocation())) {
+                player.sendMessage(plugin.getMessage("invalidIslandPrivilege"));
+                return false;
+            } else {
+                return true;
+            }
+        }
+
+        player.sendMessage(plugin.getMessage("invalidOwner"));
+        return false;
     }
 }

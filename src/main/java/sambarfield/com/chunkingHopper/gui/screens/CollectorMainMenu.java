@@ -235,15 +235,19 @@ public class CollectorMainMenu extends BaseGui {
 
     // Collector stats button
     private GuiItem getStatsButton(GuiContext ctx) {
+        String ownerName = Bukkit.createProfile(ctx.collector().getOwner()).getName();
+
         TagResolver[] placeholders = {
                 Placeholder.unparsed("rate_second", ctx.collector().getStats().getItemsPerSecond().toString()),
                 Placeholder.unparsed("rate_minute", ctx.collector().getStats().getItemsPerMinute().toString()),
+                Placeholder.unparsed("owner_name", ownerName != null ? ownerName : "Unknown"),
         };
 
         return ItemBuilder.from(Material.GRINDSTONE)
             .name(plugin.getMessage("collectorStatusButtonTitle"))
             .lore(plugin.getMessage("collectorStatusButtonLore1", placeholders),
-                    plugin.getMessage("collectorStatusButtonLore2", placeholders))
+                    plugin.getMessage("collectorStatusButtonLore2", placeholders),
+                    plugin.getMessage("collectorStatusButtonLore3", placeholders))
             .asGuiItem();
     }
 
