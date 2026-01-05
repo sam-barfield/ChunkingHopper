@@ -55,7 +55,7 @@ public final class ChunkingHopper extends JavaPlugin {
         this.collectorDao = new CollectorDao(this);
         this.collectorIndex = new CollectorIndex();
         this.collectionEngine = new CollectionEngine(this);
-        this.linkerService = new LinkerService();
+        this.linkerService = new LinkerService(this);
         this.visualizationService = new VisualisationService(this);
         this.itemManager = new ItemManager(this);
         this.guiManager = new GuiManager(this);

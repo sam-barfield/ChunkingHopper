@@ -15,6 +15,7 @@ collector:
   maxCollectorsPerChunk: 3
   visualisationTaskTicks: 10
   defaultCollectorsLimit: 12
+  maxStorageLinkDistance: 100
 
 messages:
   collectorItemName: "<italic:false><dark_gray>Chunk Collector (Level <level>)"
@@ -40,6 +41,8 @@ messages:
   linkerSuccess: "<green>Success!</green> <gray>This collector is now linked to the target at <link_location>."
   linkerInvalidTarget: "<red>Invalid target! <gray>Please click a Chest, Barrel, Dispenser, Dropper or Shulker Box."
   linkerAdvice: "<gray>Right-click a <aqua>collector</aqua> first to start the linking process."
+  linkInvalidWorld: "<red>You cannot link across different worlds."
+  linkInvalidDistance: "<red>Storage link distance of <distance> is too far. Max is <max_distance>."
 
   mainMenuTitle: "<collector_name> - Settings"
   upgradeButtonTitle: "<italic:false><white>Upgrade to <aqua>Level 2</aqua>"

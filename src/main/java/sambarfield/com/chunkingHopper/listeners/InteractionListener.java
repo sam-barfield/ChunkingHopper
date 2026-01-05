@@ -87,6 +87,12 @@ public class InteractionListener implements Listener {
         // Finish link with storage
         if (pending != null) {
             if (block.getState() instanceof Container && isAllowedContainer(block)) {
+
+                // Validate link
+                if (!plugin.getLinkService().validateLink(player, block.getLocation())) {
+                    return;
+                }
+
                 pending.setLinkedChest(block.getLocation());
                 plugin.getCollectorDao().save(pending);
 

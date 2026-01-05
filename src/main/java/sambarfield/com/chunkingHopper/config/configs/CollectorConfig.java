@@ -12,6 +12,7 @@ public class CollectorConfig {
     private int maxCollectorsPerChunk;
     private int visualisationTaskTicks;
     private int defaultCollectorsLimit;
+    private int maxStorageLinkDistance;
 
     public CollectorConfig(ConfigurationSection section) {
         if (section == null) return;
@@ -24,6 +25,7 @@ public class CollectorConfig {
         maxCollectorsPerChunk = section.getInt("maxCollectorsPerChunk");
         visualisationTaskTicks = section.getInt("visualisationTaskTicks");
         defaultCollectorsLimit = section.getInt("defaultCollectorsLimit");
+        maxStorageLinkDistance = section.getInt("maxStorageLinkDistance");
     }
 
     public boolean isAllowUpgrades() {
@@ -60,5 +62,9 @@ public class CollectorConfig {
 
     public int getDefaultCollectorsLimit() {
         return defaultCollectorsLimit;
+    }
+
+    public int getMaxStorageLinkDistance() {
+        return maxStorageLinkDistance;
     }
 }
