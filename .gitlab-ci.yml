@@ -13,6 +13,8 @@ variables:
 build_jar:
   stage: build
   image: gradle:8-jdk21 # Match this to your project's Java version
+  tags:
+    - docker
   script:
     - chmod +x gradlew
     - ./gradlew shadowJar
@@ -26,6 +28,8 @@ build_jar:
 upload_jar:
   stage: upload
   image: curlimages/curl:latest
+  tags:
+    - docker
   script:
     - |
       # Find the built fat jar
