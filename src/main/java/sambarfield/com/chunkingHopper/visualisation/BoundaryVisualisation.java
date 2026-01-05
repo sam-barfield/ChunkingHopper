@@ -1,6 +1,6 @@
 package sambarfield.com.chunkingHopper.visualisation;
 
-import org.bukkit.Color;
+import com.destroystokyo.paper.ParticleBuilder;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.entity.Player;
@@ -34,21 +34,25 @@ public class BoundaryVisualisation implements Visualisation {
         int maxZ = (loc.getChunk().getZ() + radius) * 16 + 16;
 
         double playerY = player.getLocation().getY();
-        Particle.DustOptions options = new Particle.DustOptions(Color.GREEN, 2.0f);
 
         for (int i = 0; i < 3; i++) { // Render 3 layers of height
-            drawRect(player, minX, maxX, minZ, maxZ, playerY + i, options);
+            drawRect(player, minX, maxX, minZ, maxZ, playerY + i);
         }
     }
 
-    private void drawRect(Player player, int minX, int maxX, int minZ, int maxZ, double y, Particle.DustOptions options) {
+    private void drawRect(Player player, int minX, int maxX, int minZ, int maxZ, double y) {
+        ParticleBuilder particleBuilder = Particle.END_ROD.builder()
+                .receivers(player)
+                .count(1)
+                .extra(0);
+
         for (double x = minX; x <= maxX; x += 1.0) {
-            player.spawnParticle(Particle.DUST, x, y, minZ, 1, options);
-            player.spawnParticle(Particle.DUST, x, y, maxZ, 1, options);
+            particleBuilder.location(player.getWorld(), x, y, minZ).spawn();
+            particleBuilder.location(player.getWorld(), x, y, maxZ).spawn();
         }
         for (double z = minZ; z <= maxZ; z += 1.0) {
-            player.spawnParticle(Particle.DUST, minX, y, z, 1, options);
-            player.spawnParticle(Particle.DUST, maxX, y, z, 1, options);
+            particleBuilder.location(player.getWorld(), minX, y, z).spawn();
+            particleBuilder.location(player.getWorld(), maxX, y, z).spawn();
         }
     }
 }
