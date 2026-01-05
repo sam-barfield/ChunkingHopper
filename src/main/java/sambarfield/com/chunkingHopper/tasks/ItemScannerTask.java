@@ -44,7 +44,7 @@ public class ItemScannerTask extends BukkitRunnable {
 
                 // Do nothing if the collector failed
                 if (!result.success()) {
-                    break;
+                    continue;
                 }
 
                 // Let the provider handle what to do with the remaining amount

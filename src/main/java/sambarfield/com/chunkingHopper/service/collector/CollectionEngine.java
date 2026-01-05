@@ -64,6 +64,7 @@ public class CollectionEngine {
                 if (leftovers.isEmpty()) {
                     // Successfully added the full substack
                     totalToMove -= amountToOffer;
+                    collector.setFullOnLastPickup(false);
                 } else {
                     int remainingInSubStack = leftovers.get(0).getAmount();
                     int actuallyAdded = amountToOffer - remainingInSubStack;
