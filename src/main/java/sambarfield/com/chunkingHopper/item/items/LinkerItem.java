@@ -23,7 +23,7 @@ public class LinkerItem {
     }
 
     public ItemStack create() {
-        ItemStack item = new ItemStack(Material.STICK);
+        ItemStack item = new ItemStack(Material.WOODEN_HOE);
         ItemMeta meta = item.getItemMeta();
 
         meta.displayName(plugin.getMessage("collectorLinkerName"));
@@ -33,8 +33,15 @@ public class LinkerItem {
 
         // Make as useless as possible.
         meta.setMaxStackSize(1);
+        meta.setUnbreakable(true);
+
         meta.addEnchant(Enchantment.LURE, 1, true);
-        meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
+        meta.addItemFlags(
+                ItemFlag.HIDE_ENCHANTS,
+                ItemFlag.HIDE_UNBREAKABLE,
+                ItemFlag.HIDE_ATTRIBUTES,
+                ItemFlag.HIDE_DESTROYS
+        );
 
         item.setItemMeta(meta);
         return item;

@@ -15,6 +15,7 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import sambarfield.com.chunkingHopper.ChunkingHopper;
 import sambarfield.com.chunkingHopper.config.constants.Permissions;
@@ -204,22 +205,23 @@ public class CollectorMainMenu extends BaseGui {
             });
     }
 
-    // Linker Stick Retrieval Button
+    // Linker Tool Retrieval Button
     private GuiItem getLinkerButton(GuiContext ctx) {
-        return ItemBuilder.from(Material.STICK)
-            .name(plugin.getMessage("linkerStickButtonTitle"))
-            .lore(plugin.getMessage("linkerStickButtonLore"))
+        return ItemBuilder.from(Material.WOODEN_HOE)
+            .name(plugin.getMessage("linkerToolButtonTitle"))
+            .lore(plugin.getMessage("linkerToolButtonLore"))
             .glow(true)
+            .flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_DESTROYS)
             .asGuiItem(event -> {
                 if (!plugin.getConfigManager().getCollector().isAllowLinkRetrieval()) {
                     ctx.viewer().sendMessage(plugin.getMessage("linkerRetrievalDisabled"));
                     return;
                 }
 
-                ItemStack linkerStick = plugin.getItemManager().getLinkerItem().create();
+                ItemStack linkerTool = plugin.getItemManager().getLinkerItem().create();
 
                 // Add to inventory and handle leftovers
-                var leftovers = ctx.viewer().getInventory().addItem(linkerStick);
+                var leftovers = ctx.viewer().getInventory().addItem(linkerTool);
 
                 if (leftovers.isEmpty()) {
                     ctx.viewer().sendMessage(plugin.getMessage("linkerRetrieved"));

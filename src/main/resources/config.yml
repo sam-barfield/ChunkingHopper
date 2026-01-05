@@ -18,7 +18,7 @@ collector:
 
 messages:
   collectorItemName: "<italic:false><dark_gray>Chunk Collector (Level <level>)"
-  collectorLinkerName: "<italic:false><aqua>Linking Stick"
+  collectorLinkerName: "<italic:false><aqua>Linking Tool"
 
   visualiseEnabled: "<gray>Visualisation <green>enabled.</green>"
   visualiseDisabled: "<gray>Visualisation <red>disabled.</red>"
@@ -66,10 +66,10 @@ messages:
   visualiseRangeButtonLore: "<italic:false><gray>Click to toggle visualisation."
   visualiseRangeDisabledInConfig: "<red>Visualisation is disabled in config."
 
-  linkerStickButtonTitle: "<italic:false><white>Linking Stick"
-  linkerStickButtonLore: "<italic:false><gray>Click to get a <aqua>Linking Stick</aqua>."
+  linkerToolButtonTitle: "<italic:false><white>Linking Tool"
+  linkerToolButtonLore: "<italic:false><gray>Click to get a <aqua>Linking Tool</aqua>."
   linkerRetrievalDisabled: "<red>Linker tool retrieval is disabled in config."
-  linkerRetrieved: "<gray>You received a <aqua>Linking Stick</aqua>."
+  linkerRetrieved: "<gray>You received a <aqua>Linking Tool</aqua>."
   linkerRetrievalFailedFullInventory: "<red>Your inventory is full, make some room!"
 
   renameButtonTitle: "<italic:false><white>Rename Collector"

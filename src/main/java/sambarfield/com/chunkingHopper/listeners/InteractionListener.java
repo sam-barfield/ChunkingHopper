@@ -34,7 +34,7 @@ public class InteractionListener implements Listener {
 
         Player player = event.getPlayer();
 
-        // Check for linker stick usage
+        // Check for linker tool usage
         if (plugin.getItemManager().getLinkerItem().isInstance(player.getInventory().getItemInMainHand())) {
             event.setCancelled(true);
             handleLinking(player, block);
@@ -77,14 +77,14 @@ public class InteractionListener implements Listener {
             }
         }
 
-        // Step 1: Selecting (or switching) the collector
+        // Start linking with a collector
         if (clickedCollector != null) {
             plugin.getLinkService().startLinking(player, clickedCollector);
             player.sendMessage(plugin.getMessage("linkerToCollector"));
             return;
         }
 
-        // Step 2: Finalizing the link to a chest
+        // Finish link with storage
         if (pending != null) {
             if (block.getState() instanceof Container && isAllowedContainer(block)) {
                 pending.setLinkedChest(block.getLocation());
