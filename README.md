@@ -5,6 +5,8 @@ such as chunk collectors.
 ## Support
 This plugin supports Minecraft 1.21, and is tested on Paper 1.21.10.
 
+All messages and names can be configured in the config.yml, under messages.
+
 ## Integrations
 ### RoseStacker
 Supports RoseStacker and will collect stacked items accurately.
@@ -55,7 +57,15 @@ The integration also prevents players from linking a collector to a storage medi
 a different island.
 
 ## Commands & Permissions
+#### Commands
 `/chunkinghopper give <player> <item> <amount>` - Gives ChunkingHopper items to a player.\
-`/chunkinghopper reload` - Reloads the plugin.
+`/chunkinghopper manage <optional: player>` - Manage collector menu.\
+`/chunkinghopper reload` - Reloads the plugin.\
 
-`chunkinghopper.manage` - Sole permission which allows access to the above commands.
+#### Permissions
+`chunkinghopper.manage` - Allow access to the manage command.\
+`chunkinghopper.give` - Allow access to the give command.\
+`chunkinghopper.reload` - Permit reload command.\
+`chunkinghopper.teleport` - Allow teleporting to a collector from the manage menu > collector menu.\
+`chunkinghopper.manage_others` - Allow usage of the manage command to manage other players collectors.\
+`chunkinghopper.max_collectors.<amount>` - Set a max amount of collectors a player can place, or set `unlimited` to allow unlimited collectors.
