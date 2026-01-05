@@ -1,0 +1,39 @@
+stages:
+  - build
+  - upload
+
+variables:
+  # This is the name your package will have in the Registry
+  PACKAGE_NAME: "chunking-hopper"
+  # Use the Git Tag as the version (e.g., v1.0.1)
+  PACKAGE_VERSION: "${CI_COMMIT_TAG}"
+  # The URL for your GitLab Package Registry
+  PACKAGE_REGISTRY_URL: "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/${PACKAGE_NAME}/${PACKAGE_VERSION}"
+
+build_jar:
+  stage: build
+  image: gradle:8-jdk21 # Match this to your project's Java version
+  script:
+    - chmod +x gradlew
+    - ./gradlew shadowJar
+  artifacts:
+    paths:
+      - build/libs/*-all.jar # Only pass the fat jar to the next stage
+    expire_in: 1 week
+  rules:
+    - if: $CI_COMMIT_TAG
+
+upload_jar:
+  stage: upload
+  image: curlimages/curl:latest
+  script:
+    - |
+      # Find the built fat jar
+      FILE_PATH=$(find build/libs -name "*-all.jar" | head -n 1)
+      echo "Uploading $FILE_PATH as ${FINAL_JAR_NAME}..."
+      
+      curl --header "JOB-TOKEN: ${CI_JOB_TOKEN}" \
+           --upload-file "$FILE_PATH" \
+           "${PACKAGE_REGISTRY_URL}/${FINAL_JAR_NAME}"
+  rules:
+    - if: $CI_COMMIT_TAG
