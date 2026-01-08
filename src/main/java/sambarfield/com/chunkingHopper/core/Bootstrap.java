@@ -1,5 +1,6 @@
 package sambarfield.com.chunkingHopper.core;
 
+import org.bukkit.event.HandlerList;
 import org.bukkit.plugin.PluginManager;
 import sambarfield.com.chunkingHopper.feature.admin.command.MainCommand;
 import sambarfield.com.chunkingHopper.feature.collector.item.CollectorItem;
@@ -21,22 +22,23 @@ import sambarfield.com.chunkingHopper.infra.database.DatabaseConnection;
 import sambarfield.com.chunkingHopper.infra.gui.NavigationService;
 import sambarfield.com.chunkingHopper.infra.hooks.HookManager;
 
+// TODO reloaded config messages are not reflected, ask ai if the whole getMessage thing can be shortened
+// TODO check if playerpoints is worth extracting out into hooks
+
 // Handles startup and dependency injection
 public class Bootstrap {
 
     private final ChunkingHopper plugin;
+    private boolean isFirstLoad = true;
 
     private ConfigurationService configService;
     private DatabaseConnection database;
     private HookManager hookManager;
-
     private CollectorItem collectorItemFactory;
     private LinkerItem linkerItemFactory;
-
     private VisualisationService visualisationService;
     private CollectorService collectorService;
     private LinkerService linkerService;
-
     private CollectorMenuService collectorMenuService;
 
     public Bootstrap(ChunkingHopper plugin) {
@@ -55,6 +57,13 @@ public class Bootstrap {
             return;
         }
 
+        startSystems();
+
+        plugin.getLogger().info("Chunking Hopper initialized.");
+
+    }
+
+    private void startSystems() {
         this.hookManager = new HookManager(plugin);
         this.collectorItemFactory = new CollectorItem(plugin, configService);
         this.linkerItemFactory = new LinkerItem(plugin, configService);
@@ -65,50 +74,72 @@ public class Bootstrap {
         collectorRepository.initTables();
 
         // Service
+        visualisationService = new VisualisationService(plugin, configService);
         CollectorIndex collectorIndex = new CollectorIndex();
         CollectionEngine collectionEngine = new CollectionEngine(collectorIndex, collectorItemFactory, linkerItemFactory, visualisationService);
-        visualisationService = new VisualisationService(plugin, configService);
         collectorService = new CollectorService(configService, collectorRepository, hookManager, collectorIndex, collectionEngine, plugin, collectorItemFactory);
         linkerService = new LinkerService(hookManager, configService);
+
+        collectorService.loadInitialWorlds();
 
         // Presentation
         NavigationService navigationService = new NavigationService();
         collectorMenuService = new CollectorMenuService(navigationService, configService, collectorService, visualisationService, collectorItemFactory, linkerItemFactory, plugin);
 
-        // Events, commands and tasks
         registerListeners();
-        MainCommand.registerCommands(plugin, collectorService, configService, collectorItemFactory, linkerItemFactory, this::reload, collectorMenuService);
+        registerCommands();
 
         visualisationService.startTask();
         collectorService.startTask();
-
-        plugin.getLogger().info("Chunking Hopper initialized.");
-
     }
 
     public void shutdown() {
-        visualisationService.stopTask();
-        collectorService.stopTask();
-        database.close();
+        if (visualisationService != null) visualisationService.stopTask();
+        if (collectorService != null) collectorService.stopTask();
+
+        // Unregister listeners
+        HandlerList.unregisterAll(plugin);
+
+        if (database != null) database.close();
 
         plugin.getLogger().info("ChunkingHopper disabled.");
     }
 
     public void reload() {
-        visualisationService.stopTask();
-        collectorService.stopTask();
-        database.close();
-        visualisationService.clearAll();
+        shutdown();
 
+        if (visualisationService != null) visualisationService.clearAll();
         configService.reload();
-        database.connect();
-        visualisationService.startTask();
-        collectorService.startTask();
+
+        // Attempt database connection
+        if (!database.connect()) {
+            plugin.getLogger().severe("Disabling due to database connection failure.");
+            plugin.getServer().getPluginManager().disablePlugin(plugin);
+            return;
+        }
+
+        startSystems();
 
         plugin.getLogger().info("ChunkingHopper reloaded!");
     }
 
-    // TODO look into allowing services to self register listeners
+    // To ensure commands are up to date after a reload, we pass in suppliers
+    private void registerCommands() {
+        if (isFirstLoad) {
+            MainCommand.registerCommands(
+                    plugin,
+                    () -> collectorService,
+                    () -> configService,
+                    () -> collectorItemFactory,
+                    () -> linkerItemFactory,
+                    this::reload,
+                    () -> collectorMenuService
+            );
+            isFirstLoad = false;
+        }
+    }
+
+    // TODO look into allowing services to self register listeners, but we must they sure they are started again after reload
     private void registerListeners() {
         PluginManager pm = plugin.getServer().getPluginManager();
 

@@ -1,5 +1,8 @@
 package sambarfield.com.chunkingHopper.infra.hooks;
 
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.server.PluginEnableEvent;
 import org.bukkit.plugin.PluginManager;
 import sambarfield.com.chunkingHopper.api.provider.ProtectionHook;
 import sambarfield.com.chunkingHopper.api.provider.StackHook;
@@ -7,34 +10,59 @@ import sambarfield.com.chunkingHopper.core.ChunkingHopper;
 import sambarfield.com.chunkingHopper.infra.hooks.impl.*;
 
 // Manages integration hooks
-public class HookManager {
+public class HookManager implements Listener {
+    private final ChunkingHopper plugin;
     private final CompositeProtectionHook compositeProtectionHook;
-    private final StackHook stackHook;
+    private volatile StackHook stackHook;
 
     public HookManager(ChunkingHopper plugin) {
-        PluginManager pm = plugin.getServer().getPluginManager();
-        plugin.getLogger().info("Initializing hooks...");
-
+        this.plugin = plugin;
         this.compositeProtectionHook = new CompositeProtectionHook();
 
-        if (pm.isPluginEnabled("SuperiorSkyblock2")) {
-            plugin.getLogger().info("- Hooked: SuperiorSkyblock2");
-            compositeProtectionHook.addHook(new SuperiorSkyblockProtection());
-        }
+        // Set default hooks
+        VanillaProtection vanilla = new VanillaProtection();
+        vanilla.initialize(plugin);
+        this.compositeProtectionHook.addHook(vanilla);
 
-        if (compositeProtectionHook.isEmpty()) {
-            plugin.getLogger().info("- No protection plugins found, using Vanilla.");
-            compositeProtectionHook.addHook(new VanillaProtection());
-        }
+        this.stackHook = new VanillaStackHook();
 
-        compositeProtectionHook.initialize(plugin);
+        // Check what plugins are enabled at this time
+        PluginManager pm = plugin.getServer().getPluginManager();
+        checkAndRegisterAll(pm);
 
-        if (pm.isPluginEnabled("RoseStacker")) {
-            plugin.getLogger().info(" - Hooked: RoseStacker");
-            this.stackHook = new RoseStackerHook();
-        } else {
-            plugin.getLogger().info(" - Using Vanilla Item Stacking");
-            this.stackHook = new VanillaStackHook();
+        // Register a listener to register any plugins enabled after ChunkingHopper
+        pm.registerEvents(this, plugin);
+    }
+
+    @EventHandler
+    public void onPluginEnable(PluginEnableEvent event) {
+        String pluginName = event.getPlugin().getName();
+        registerHookByName(pluginName);
+    }
+
+    private void checkAndRegisterAll(PluginManager pm) {
+        plugin.getLogger().info("Initializing hooks...");
+
+        if (pm.isPluginEnabled("SuperiorSkyblock2")) registerHookByName("SuperiorSkyblock2");
+        if (pm.isPluginEnabled("RoseStacker")) registerHookByName("RoseStacker");
+    }
+
+    private void registerHookByName(String name) {
+        switch (name) {
+            case "SuperiorSkyblock2" -> {
+                if (compositeProtectionHook.getHooks().stream().noneMatch(hook -> hook instanceof SuperiorSkyblockProtection)) {
+                    SuperiorSkyblockProtection ss2 = new SuperiorSkyblockProtection();
+                    ss2.initialize(plugin);
+                    compositeProtectionHook.addHook(ss2);
+                    plugin.getLogger().info("Hooked: SuperiorSkyblock2");
+                }
+            }
+            case "RoseStacker" -> {
+                if (!(stackHook instanceof RoseStackerHook)) {
+                    this.stackHook = new RoseStackerHook();
+                    plugin.getLogger().info("Hooked: RoseStacker");
+                }
+            }
         }
     }
 

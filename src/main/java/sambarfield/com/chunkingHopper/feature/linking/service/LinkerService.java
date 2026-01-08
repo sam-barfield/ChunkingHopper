@@ -45,9 +45,10 @@ public class LinkerService {
 
         Location collectorLoc = collector.getLocation();
 
-        // Check if both locations are in the same region/island
-        if (!hookManager.getProtectionHook().isSameRegion(collectorLoc, storageLoc)) {
-            player.sendMessage(messages.get("linkInvalidIsland")); // TODO use key (also change message to more generic like cannot link between regions
+        // Check if both locations are in the same region
+        AccessResult regionResult = hookManager.getProtectionHook().isSameRegion(collectorLoc, storageLoc);
+        if (!regionResult.allowed()) {
+            player.sendMessage(regionResult.reason());
             return false;
         }
 
@@ -55,12 +56,6 @@ public class LinkerService {
         AccessResult accessResult = hookManager.getProtectionHook().canAccess(player, storageLoc);
         if (!accessResult.allowed()) {
             player.sendMessage(accessResult.reason());
-            return false;
-        }
-
-        // Check the same world
-        if (!collectorLoc.getWorld().equals(storageLoc.getWorld())) {
-            player.sendMessage(messages.get("linkInvalidWorld")); //TODO use key
             return false;
         }
 

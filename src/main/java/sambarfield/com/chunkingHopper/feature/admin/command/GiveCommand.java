@@ -19,22 +19,24 @@ import sambarfield.com.chunkingHopper.feature.linking.item.LinkerItem;
 import sambarfield.com.chunkingHopper.infra.config.ConfigurationService;
 import sambarfield.com.chunkingHopper.infra.config.model.MessageSettings;
 
+import java.util.function.Supplier;
+
 public class GiveCommand {
 
-    public static LiteralArgumentBuilder<CommandSourceStack> createCommand(ConfigurationService configService,
-                                                                           CollectorItem collectorItem, LinkerItem linkerItem) {
+    public static LiteralArgumentBuilder<CommandSourceStack> createCommand(Supplier<ConfigurationService> configServiceProvider,
+                                                                           Supplier<CollectorItem> collectorItemProvider, Supplier<LinkerItem> linkerItemProvider) {
         return Commands.literal("give")
             .requires(sender -> Permissions.GIVE.has(sender.getSender()))
             .then(Commands.argument("player", ArgumentTypes.player())
                 .then(Commands.argument("item", StringArgumentType.word())
-                    .executes(ctx -> runGiveCommand(ctx, configService, collectorItem, linkerItem, 1))
+                    .executes(ctx -> runGiveCommand(ctx, configServiceProvider.get(), collectorItemProvider.get(), linkerItemProvider.get(), 1))
                     .suggests((ctx, builder) -> {
                         builder.suggest("collector");
                         builder.suggest("linker");
                         return builder.buildFuture();
                     })
                     .then(Commands.argument("amount", IntegerArgumentType.integer())
-                        .executes(ctx -> runGiveCommand(ctx, configService, collectorItem, linkerItem, null))
+                        .executes(ctx -> runGiveCommand(ctx, configServiceProvider.get(), collectorItemProvider.get(), linkerItemProvider.get(), null))
                     )
                 )
             );

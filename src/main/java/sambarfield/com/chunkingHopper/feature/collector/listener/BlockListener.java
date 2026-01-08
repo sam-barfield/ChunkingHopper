@@ -2,6 +2,7 @@ package sambarfield.com.chunkingHopper.feature.collector.listener;
 
 import org.bukkit.block.TileState;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
@@ -30,7 +31,8 @@ public class BlockListener implements Listener {
         this.collectorItemFactory = collectorItemFactory;
     }
 
-    @EventHandler
+    // It shouldn't be necessary to check permissions here, since the event would've been cancelled.
+    @EventHandler(priority = EventPriority.LOW)
     public void onPlace(BlockPlaceEvent event) {
         ItemStack itemUsed = event.getItemInHand();
         if (!collectorItemFactory.isInstance(itemUsed))

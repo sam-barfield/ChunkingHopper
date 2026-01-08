@@ -20,7 +20,8 @@ Adds a new island privilege `chunkinghopper.access`. Players cannot interact wit
 on other people's islands unless they are given this privilege. The privilege can be added to the
 island permissions menu with the example config below. 
 
-```  chunkinghopper_access:
+```  
+chunkinghopper_access:
     display-menu: true
     permission-enabled:
       type: HOPPER

@@ -96,9 +96,11 @@ public class VisualisationService {
     // TODO is there a more appropriate place for this code to live
     public void playPickupEffect(Location location) {
         World world = location.getWorld();
+
+        location = location.toCenterLocation().add(0, 0.6, 0);
+
         if (world != null) {
-            world.spawnParticle(Particle.HAPPY_VILLAGER, location.clone().add(0, 0.6, 0), 3, 0.2, 0.1, 0.2,
-                    0.02);
+            world.spawnParticle(Particle.HAPPY_VILLAGER, location, 3, 0.2, 0.1, 0.2, 0.02);
             world.playSound(location, Sound.ENTITY_ITEM_PICKUP, 0.3f, 1.5f);
         }
     }

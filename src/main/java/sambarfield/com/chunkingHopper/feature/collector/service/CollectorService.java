@@ -108,6 +108,12 @@ public class CollectorService {
         repository.delete(collector.getId());
     }
 
+    public void loadInitialWorlds() {
+        for (World world : Bukkit.getWorlds()) {
+            repository.loadForWorld(world).forEach(index::register);
+        }
+    }
+
     public void loadWorld(World world) {
         repository.loadForWorld(world).forEach(index::register);
     }

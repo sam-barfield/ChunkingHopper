@@ -7,6 +7,7 @@ import sambarfield.com.chunkingHopper.core.ChunkingHopper;
 import sambarfield.com.chunkingHopper.core.model.AccessResult;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class CompositeProtectionHook implements ProtectionHook {
@@ -23,6 +24,10 @@ public class CompositeProtectionHook implements ProtectionHook {
 
     public void addHook(ProtectionHook hook) {
         this.hooks.add(hook);
+    }
+
+    public List<ProtectionHook> getHooks() {
+        return Collections.unmodifiableList(hooks);
     }
 
     public boolean isEmpty() {
@@ -51,17 +56,20 @@ public class CompositeProtectionHook implements ProtectionHook {
                 return true;
             }
         }
+
         return false;
     }
 
     @Override
-    public boolean isSameRegion(Location locA, Location locB) {
+    public AccessResult isSameRegion(Location locA, Location locB) {
         for (ProtectionHook hook : hooks) {
-            if (!hook.isSameRegion(locA, locB)) {
-                return false;
+            AccessResult result = hook.isSameRegion(locA, locB);
+            if (!result.allowed()) {
+                return result;
             }
         }
-        return true;
+
+        return AccessResult.allow();
     }
 
     @Override

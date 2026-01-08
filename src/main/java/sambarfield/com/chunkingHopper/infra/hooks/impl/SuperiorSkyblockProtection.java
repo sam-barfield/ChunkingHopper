@@ -20,14 +20,28 @@ public class SuperiorSkyblockProtection implements ProtectionHook, Listener {
 
     @Override
     public void initialize(ChunkingHopper plugin) {
+        registerPrivilege();
         plugin.getServer().getPluginManager().registerEvents(this, plugin);
     }
 
     @EventHandler
     public void onPluginInit(PluginInitializeEvent e) {
+        registerPrivilege();
+    }
+
+    private void registerPrivilege() {
         String privilegeName = "chunkinghopper_access";
-        IslandPrivilege.register(privilegeName);
-        this.accessPrivilege = IslandPrivilege.getByName(privilegeName);
+        if (accessPrivilege == null) {
+
+            IslandPrivilege privilege = IslandPrivilege.getByName(privilegeName);
+
+            if (privilege != null) {
+                this.accessPrivilege = privilege;
+            } else {
+                IslandPrivilege.register(privilegeName);
+                this.accessPrivilege = IslandPrivilege.getByName(privilegeName);
+            }
+        }
     }
 
     // Check if a player has permission to access collectors for an island
@@ -48,12 +62,22 @@ public class SuperiorSkyblockProtection implements ProtectionHook, Listener {
     }
 
     @Override
-    public boolean isSameRegion(Location locA, Location locB) {
+    public AccessResult isSameRegion(Location locA, Location locB) {
         Island islandA = SuperiorSkyblockAPI.getIslandAt(locA);
         Island islandB = SuperiorSkyblockAPI.getIslandAt(locB);
+
+        // Even neither location is islands then no problem from Skyblock
+        if (islandA == null && islandB == null)
+            return AccessResult.allow();
+
+        // If one of them is, then they must be different regions
         if (islandA == null || islandB == null)
-            return false;
-        return islandA.equals(islandB);
+            return AccessResult.denied(Component.text("Cannot link outside an island.").color(NamedTextColor.RED));
+
+        if (islandA.equals(islandB))
+            return AccessResult.allow();
+
+        return AccessResult.denied(Component.text("Cannot link across islands.").color(NamedTextColor.RED));
     }
 
     @Override

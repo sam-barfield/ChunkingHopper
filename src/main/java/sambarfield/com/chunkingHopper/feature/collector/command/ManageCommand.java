@@ -16,15 +16,17 @@ import sambarfield.com.chunkingHopper.feature.collector.service.CollectorService
 import sambarfield.com.chunkingHopper.infra.config.ConfigurationService;
 import sambarfield.com.chunkingHopper.infra.config.model.MessageSettings;
 
+import java.util.function.Supplier;
+
 public class ManageCommand {
-    public static LiteralArgumentBuilder<CommandSourceStack> createCommand(CollectorService collectorService, ConfigurationService configService,
-                                                                           CollectorMenuService menuService) {
+    public static LiteralArgumentBuilder<CommandSourceStack> createCommand(Supplier<CollectorService> collectorServiceProvider, Supplier<ConfigurationService> configServiceProvider,
+                                                                           Supplier<CollectorMenuService> menuServiceProvider) {
         return Commands.literal("manage")
             .requires(sender -> Permissions.MANAGE.has(sender.getSender()))
             .then(Commands.argument("player", ArgumentTypes.player())
                 .requires(sender -> Permissions.MANAGER_OTHERS.has(sender.getSender()))
-                .executes(ctx -> runManageForPlayerCommand(ctx, configService, menuService)))
-            .executes(ctx -> runManageCommand(ctx, configService, menuService));
+                .executes(ctx -> runManageForPlayerCommand(ctx, configServiceProvider.get(), menuServiceProvider.get())))
+            .executes(ctx -> runManageCommand(ctx, configServiceProvider.get(), menuServiceProvider.get()));
     }
 
     private static int runManageCommand(CommandContext<CommandSourceStack> ctx, ConfigurationService configService,
@@ -37,7 +39,6 @@ public class ManageCommand {
         }
 
         menuService.openManageMenu(CollectorMenuContext.manage(player, player));
-        player.sendMessage(messages.get("Not implemented: Opening Manage Menu")); //TODO use key
         return Command.SINGLE_SUCCESS;
     }
 
@@ -56,8 +57,6 @@ public class ManageCommand {
             final Player target = targetResolver.resolve(ctx.getSource()).getFirst();
 
             menuService.openManageMenu(CollectorMenuContext.manage(player, target));
-            player.sendMessage(messages.get("Not implemented: Opening Manage Menu for target " + target.getName())); // TODO use key
-
             return Command.SINGLE_SUCCESS;
         } catch (CommandSyntaxException e) {
             ctx.getSource().getSender().sendMessage(messages.get("playerNotFound")); // TODO use key

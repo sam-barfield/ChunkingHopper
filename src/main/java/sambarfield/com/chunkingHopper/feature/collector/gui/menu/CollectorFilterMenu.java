@@ -49,6 +49,8 @@ public class CollectorFilterMenu extends BaseGui {
                 .disableAllInteractions()
                 .create();
 
+        refreshItems(gui, ctx.collector());
+
         // Control Row
         GuiItem fillerItem = ctx.collector().getFilter().isWhitelist()
                 ? ItemBuilder.from(Material.WHITE_STAINED_GLASS_PANE).name(Component.empty()).asGuiItem()
