@@ -1,6 +1,6 @@
 name: ChunkingHopper
-version: '1.0-SNAPSHOT'
-main: sambarfield.com.chunkingHopper.ChunkingHopper
+version: '1.1-SNAPSHOT'
+main: sambarfield.com.chunkingHopper.core.ChunkingHopper
 api-version: '1.21'
 author: zsam.b
 description: Chunk item collection.

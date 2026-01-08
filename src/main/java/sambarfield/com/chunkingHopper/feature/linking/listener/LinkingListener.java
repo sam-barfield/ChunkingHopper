@@ -1,0 +1,99 @@
+package sambarfield.com.chunkingHopper.feature.linking.listener;
+
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bukkit.block.Block;
+import org.bukkit.block.Container;
+import org.bukkit.block.TileState;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.inventory.EquipmentSlot;
+import sambarfield.com.chunkingHopper.core.model.AccessResult;
+import sambarfield.com.chunkingHopper.feature.collector.item.CollectorItem;
+import sambarfield.com.chunkingHopper.feature.collector.model.Collector;
+import sambarfield.com.chunkingHopper.feature.collector.service.CollectorService;
+import sambarfield.com.chunkingHopper.feature.linking.item.LinkerItem;
+import sambarfield.com.chunkingHopper.feature.linking.service.LinkerService;
+import sambarfield.com.chunkingHopper.infra.config.ConfigurationService;
+
+import java.util.UUID;
+
+public class LinkingListener implements Listener {
+
+    private final CollectorService collectorService;
+    private final LinkerService linkerService;
+    private final ConfigurationService configService;
+    private final CollectorItem collectorItem;
+    private final LinkerItem linkerItem;
+
+    public LinkingListener(CollectorService collectorService, LinkerService linkerService,
+                           ConfigurationService configService, CollectorItem collectorItem, LinkerItem linkerItem) {
+        this.collectorService = collectorService;
+        this.linkerService = linkerService;
+        this.configService = configService;
+        this.collectorItem = collectorItem;
+        this.linkerItem = linkerItem;
+    }
+
+    @EventHandler
+    public void onInteract(PlayerInteractEvent event) {
+        if (event.getHand() != EquipmentSlot.HAND)
+            return;
+
+        Block block = event.getClickedBlock();
+        if (block == null || event.getAction() != Action.RIGHT_CLICK_BLOCK)
+            return;
+
+        Player player = event.getPlayer();
+
+        // Check for linker tool usage
+        if (linkerItem.isInstance(player.getInventory().getItemInMainHand())) {
+            event.setCancelled(true);
+            handleLinking(player, block);
+        }
+    }
+
+    private void handleLinking(Player player, Block block) {
+        Collector pending = linkerService.getLinkingSession(player);
+        Collector clickedCollector = null;
+
+        if (block.getState() instanceof TileState state) {
+            UUID id = collectorItem.getCollectorUuidFromState(state);
+            if (id != null) {
+                clickedCollector = collectorService.getIndex().getById(id);
+            }
+        }
+
+        // Start linking with a collector
+        if (clickedCollector != null) {
+            AccessResult accessResult = collectorService.canAccess(player, clickedCollector);
+            if (!accessResult.allowed()) {
+                player.sendMessage(accessResult.reason());
+            }
+
+            linkerService.startLinking(player, clickedCollector);
+        }
+
+        // Finish linking with storage
+        if (pending != null) {
+            if (block.getState() instanceof Container && linkerService.isAllowedContainer(block)) {
+                if (!linkerService.validateLink(player, block.getLocation())) {
+                    return;
+                }
+
+                pending.setLinkedChest(block.getLocation());
+                collectorService.updateCollector(pending);
+                linkerService.endLinking(player);
+
+                player.sendMessage(configService.getConfig().messages().get("linkerSuccess", Placeholder.unparsed("link_location",
+                        block.getX() + ", " + block.getY() + ", " + block.getZ()))); // TODO use key
+            } else {
+                player.sendMessage(configService.getConfig().messages().get("linkerinvalidtarget")); // TODO use key
+            }
+        }
+
+    }
+
+}
