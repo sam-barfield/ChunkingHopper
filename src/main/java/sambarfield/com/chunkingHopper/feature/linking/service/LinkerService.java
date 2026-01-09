@@ -6,8 +6,13 @@ import org.bukkit.Material;
 import org.bukkit.Tag;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
+import sambarfield.com.chunkingHopper.core.ChunkingHopper;
 import sambarfield.com.chunkingHopper.core.model.Result;
+import sambarfield.com.chunkingHopper.feature.collector.item.CollectorItem;
 import sambarfield.com.chunkingHopper.feature.collector.model.Collector;
+import sambarfield.com.chunkingHopper.feature.collector.service.CollectorService;
+import sambarfield.com.chunkingHopper.feature.linking.item.LinkerItem;
+import sambarfield.com.chunkingHopper.feature.linking.listener.LinkingListener;
 import sambarfield.com.chunkingHopper.infra.config.ConfigurationService;
 import sambarfield.com.chunkingHopper.infra.hooks.HookManager;
 
@@ -21,9 +26,17 @@ public class LinkerService {
     private final ConfigurationService configService;
     private final Map<UUID, Collector> linkingSessions = new ConcurrentHashMap<>();
 
-    public LinkerService(HookManager hookManager, ConfigurationService configService) {
+    public LinkerService(HookManager hookManager, ConfigurationService configService, CollectorItem collectorItem,
+                         CollectorService collectorService, LinkerItem linkerItem, ChunkingHopper plugin) {
         this.hookManager = hookManager;
         this.configService = configService;
+
+        // Register linking interaction listener
+        plugin.getServer().getPluginManager().registerEvents(
+                new LinkingListener(
+                    collectorService, this, configService, collectorItem, linkerItem),
+                    plugin
+        );
     }
 
     public void startLinking(Player player, Collector collector) {

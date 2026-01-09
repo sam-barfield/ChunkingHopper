@@ -85,6 +85,10 @@ public class CollectorIndex {
         return chunkIndex.getOrDefault(key, Collections.emptySet());
     }
 
+    public Set<ChunkKey> getCollectingChunks() {
+        return chunkIndex.keySet();
+    }
+
     // Re-register a collector to update its values in the index
     public void updateCollector(Collector collector) {
         unregister(collector);

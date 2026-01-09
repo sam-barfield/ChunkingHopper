@@ -1,10 +1,13 @@
 package sambarfield.com.chunkingHopper.feature.collector.task;
 
 import org.bukkit.Bukkit;
+import org.bukkit.Chunk;
 import org.bukkit.World;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Item;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitRunnable;
+import sambarfield.com.chunkingHopper.feature.collector.model.ChunkKey;
 import sambarfield.com.chunkingHopper.feature.collector.model.CollectorResult;
 import sambarfield.com.chunkingHopper.feature.collector.service.CollectorService;
 import sambarfield.com.chunkingHopper.infra.config.ConfigurationService;
@@ -24,13 +27,25 @@ public class ItemScannerTask extends BukkitRunnable {
 
     @Override
     public void run() {
-        // TODO only loop through worlds we know have collectors
-        // Loop through each world and scan for items
-        for (World world : Bukkit.getWorlds()) {
-            for (Item item : world.getEntitiesByClass(Item.class)) {
+        /*
+            Loops through the chunk index, rather than through worlds. This avoids
+            scanning items in the worlds or chunks that have no collectors.
+         */
+        for (ChunkKey chunkKey : collectorService.getCollectingChunks()) {
+            // Validate the world exists and the chunk is loaded
+            World world = Bukkit.getWorld(chunkKey.world());
+            if (world == null) continue;
 
-                if (!item.isValid() || item.isDead())
-                    continue;
+            boolean chunkLoaded = world.isChunkLoaded(chunkKey.x(), chunkKey.z());
+            if (!chunkLoaded) continue;
+
+            Chunk chunk = world.getChunkAt(chunkKey.x(), chunkKey.z());
+
+            // Loop through each item in this chunk, since we know there is a collector here
+            for (Entity entity : chunk.getEntities()) {
+                if (!(entity instanceof Item item)) continue;
+
+                if (!item.isValid() || item.isDead()) continue;
 
                 // We need to check the age of the item is longer than a second,
                 // otherwise the scanner will fight with the item spawn listener.

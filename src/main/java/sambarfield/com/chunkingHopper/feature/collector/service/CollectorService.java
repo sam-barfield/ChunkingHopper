@@ -6,18 +6,25 @@ import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.plugin.PluginManager;
 import org.bukkit.scheduler.BukkitTask;
 import sambarfield.com.chunkingHopper.core.ChunkingHopper;
 import sambarfield.com.chunkingHopper.core.constant.Permissions;
 import sambarfield.com.chunkingHopper.core.model.Result;
 import sambarfield.com.chunkingHopper.feature.collector.item.CollectorItem;
 import sambarfield.com.chunkingHopper.feature.collector.gui.CollectorMenuContext;
+import sambarfield.com.chunkingHopper.feature.collector.listener.BlockListener;
+import sambarfield.com.chunkingHopper.feature.collector.listener.ItemSpawnListener;
+import sambarfield.com.chunkingHopper.feature.collector.listener.WorldLoadListener;
+import sambarfield.com.chunkingHopper.feature.collector.model.ChunkKey;
 import sambarfield.com.chunkingHopper.feature.collector.model.Collector;
 import sambarfield.com.chunkingHopper.feature.collector.model.CollectorResult;
 import sambarfield.com.chunkingHopper.feature.collector.persistence.CollectorRepository;
 import sambarfield.com.chunkingHopper.feature.collector.task.ItemScannerTask;
 import sambarfield.com.chunkingHopper.infra.config.ConfigurationService;
 import sambarfield.com.chunkingHopper.infra.hooks.HookManager;
+
+import java.util.Set;
 
 public class CollectorService {
 
@@ -40,6 +47,12 @@ public class CollectorService {
         this.plugin = plugin;
         this.index = index;
         this.collectorItem = collectorItem;
+
+        // Register listeners
+        PluginManager pm = plugin.getServer().getPluginManager();
+        pm.registerEvents(new BlockListener(this, configService, collectorItem), plugin);
+        pm.registerEvents(new ItemSpawnListener(this, hookManager), plugin);
+        pm.registerEvents(new WorldLoadListener(this), plugin);
     }
 
     public void startTask() {
@@ -113,6 +126,10 @@ public class CollectorService {
 
     public void loadWorld(World world) {
         repository.loadForWorld(world).forEach(index::register);
+    }
+
+    public Set<ChunkKey> getCollectingChunks() {
+        return index.getCollectingChunks();
     }
 
     public CollectorResult processItemStack(ItemStack stack, Location loc) {
