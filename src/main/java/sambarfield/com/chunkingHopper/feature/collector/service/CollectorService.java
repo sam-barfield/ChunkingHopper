@@ -14,6 +14,7 @@ import sambarfield.com.chunkingHopper.core.model.Result;
 import sambarfield.com.chunkingHopper.feature.collector.item.CollectorItem;
 import sambarfield.com.chunkingHopper.feature.collector.gui.CollectorMenuContext;
 import sambarfield.com.chunkingHopper.feature.collector.listener.BlockListener;
+import sambarfield.com.chunkingHopper.feature.collector.listener.ItemCollectedListener;
 import sambarfield.com.chunkingHopper.feature.collector.listener.ItemSpawnListener;
 import sambarfield.com.chunkingHopper.feature.collector.listener.WorldLoadListener;
 import sambarfield.com.chunkingHopper.feature.collector.model.ChunkKey;
@@ -53,6 +54,7 @@ public class CollectorService {
         pm.registerEvents(new BlockListener(this, configService, collectorItem), plugin);
         pm.registerEvents(new ItemSpawnListener(this, hookManager), plugin);
         pm.registerEvents(new WorldLoadListener(this), plugin);
+        pm.registerEvents(new ItemCollectedListener(), plugin);
     }
 
     public void startTask() {

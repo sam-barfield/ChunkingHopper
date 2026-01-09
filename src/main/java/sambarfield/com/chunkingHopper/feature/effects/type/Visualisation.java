@@ -1,4 +1,4 @@
-package sambarfield.com.chunkingHopper.feature.visualisation.type;
+package sambarfield.com.chunkingHopper.feature.effects.type;
 
 import org.bukkit.entity.Player;
 

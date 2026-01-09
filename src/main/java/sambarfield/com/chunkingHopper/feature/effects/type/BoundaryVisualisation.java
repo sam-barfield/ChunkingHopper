@@ -1,4 +1,4 @@
-package sambarfield.com.chunkingHopper.feature.visualisation.type;
+package sambarfield.com.chunkingHopper.feature.effects.type;
 
 import com.destroystokyo.paper.ParticleBuilder;
 import org.bukkit.Location;

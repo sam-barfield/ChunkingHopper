@@ -12,7 +12,7 @@ import sambarfield.com.chunkingHopper.feature.collector.service.CollectorIndex;
 import sambarfield.com.chunkingHopper.feature.collector.service.CollectorService;
 import sambarfield.com.chunkingHopper.feature.linking.item.LinkerItem;
 import sambarfield.com.chunkingHopper.feature.linking.service.LinkerService;
-import sambarfield.com.chunkingHopper.feature.visualisation.VisualisationService;
+import sambarfield.com.chunkingHopper.feature.effects.VisualisationService;
 import sambarfield.com.chunkingHopper.infra.config.ConfigurationService;
 import sambarfield.com.chunkingHopper.infra.database.DatabaseConnection;
 import sambarfield.com.chunkingHopper.infra.gui.NavigationService;
@@ -67,7 +67,7 @@ public class Bootstrap {
         // Service
         visualisationService = new VisualisationService(plugin, configService);
         CollectorIndex collectorIndex = new CollectorIndex();
-        CollectionEngine collectionEngine = new CollectionEngine(collectorIndex, collectorItemFactory, linkerItemFactory, visualisationService);
+        CollectionEngine collectionEngine = new CollectionEngine(collectorIndex, collectorItemFactory, linkerItemFactory);
         collectorService = new CollectorService(configService, collectorRepository, hookManager, collectorIndex, collectionEngine, plugin, collectorItemFactory);
         LinkerService linkerService = new LinkerService(hookManager, configService, collectorItemFactory, collectorService, linkerItemFactory, plugin);
 

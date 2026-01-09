@@ -79,10 +79,11 @@ public class BlockListener implements Listener {
         if (id == null)
             return;
 
-        // TODO log some kind of error/warning that the collector is missing from memory
         Collector collector = collectorService.getIndex().getById(id);
-        if (collector == null)
+        if (collector == null) {
+            event.getPlayer().sendMessage(configService.getMessages().collector().dataMissing());
             return;
+        }
 
         // Verify the player can break this collector
         Result result = collectorService.canAccess(event.getPlayer(), collector);

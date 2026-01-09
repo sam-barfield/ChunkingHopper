@@ -21,8 +21,8 @@ import sambarfield.com.chunkingHopper.feature.collector.gui.CollectorMenuContext
 import sambarfield.com.chunkingHopper.feature.collector.gui.CollectorMenuService;
 import sambarfield.com.chunkingHopper.feature.collector.service.CollectorService;
 import sambarfield.com.chunkingHopper.feature.linking.item.LinkerItem;
-import sambarfield.com.chunkingHopper.feature.visualisation.VisualisationService;
-import sambarfield.com.chunkingHopper.feature.visualisation.type.BoundaryVisualisation;
+import sambarfield.com.chunkingHopper.feature.effects.VisualisationService;
+import sambarfield.com.chunkingHopper.feature.effects.type.BoundaryVisualisation;
 import sambarfield.com.chunkingHopper.infra.config.ConfigurationService;
 import sambarfield.com.chunkingHopper.infra.gui.BaseGui;
 import sambarfield.com.chunkingHopper.util.ChunkUtils;

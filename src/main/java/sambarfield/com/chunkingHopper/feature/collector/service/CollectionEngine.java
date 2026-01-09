@@ -4,31 +4,28 @@ import org.bukkit.Location;
 import org.bukkit.block.Container;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
+import sambarfield.com.chunkingHopper.api.event.PostCollectEvent;
+import sambarfield.com.chunkingHopper.api.event.PreCollectEvent;
 import sambarfield.com.chunkingHopper.feature.collector.item.CollectorItem;
 import sambarfield.com.chunkingHopper.feature.collector.model.ChunkKey;
 import sambarfield.com.chunkingHopper.feature.collector.model.Collector;
 import sambarfield.com.chunkingHopper.feature.collector.model.CollectorResult;
 import sambarfield.com.chunkingHopper.feature.linking.item.LinkerItem;
-import sambarfield.com.chunkingHopper.feature.visualisation.VisualisationService;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 
-// TODO emit collection event and confirm not cancelled before attempt
 public class CollectionEngine {
 
     private final CollectorIndex index;
     private final CollectorItem collectorItem;
     private final LinkerItem linkerItem;
-    private final VisualisationService visualisationService;
 
     public CollectionEngine(CollectorIndex index, CollectorItem collectorItem,
-                            LinkerItem linkerItem, VisualisationService visualisationService) {
+                            LinkerItem linkerItem) {
         this.index = index;
         this.collectorItem = collectorItem;
         this.linkerItem = linkerItem;
-        this.visualisationService = visualisationService;
     }
 
     /**
@@ -53,8 +50,6 @@ public class CollectionEngine {
         int totalToMove = stack.getAmount();
         int maxStack = stack.getType().getMaxStackSize();
 
-        Map<Collector, Integer> contributions = null;
-
         for (Collector collector : collectors) {
             if (totalToMove <= 0)
                 break;
@@ -70,6 +65,13 @@ public class CollectionEngine {
             if (!(chestLoc.getBlock().getState() instanceof Container container))
                 continue;
 
+            PreCollectEvent event = new PreCollectEvent(collector, stack, loc, totalToMove);
+            event.callEvent();
+
+            if (event.isCancelled())
+                continue;
+
+            totalToMove = Math.min(totalToMove, event.getAmountToCollect());
             int amountBeforeThisCollector = totalToMove;
 
             // Add to target inventory
@@ -101,20 +103,10 @@ public class CollectionEngine {
             // Record how much this collector took from the total
             int takenByThisCollector = amountBeforeThisCollector - totalToMove;
             if (takenByThisCollector > 0) {
-                if (contributions == null)
-                    contributions = new HashMap<>();
-                contributions.put(collector, takenByThisCollector);
+                // Inform listeners this collector collected items
+                PostCollectEvent postCollectEvent = new PostCollectEvent(collector, stack, takenByThisCollector);
+                postCollectEvent.callEvent();
             }
-        }
-
-        if (contributions != null) {
-            contributions.forEach((collector, amount) -> {
-                // Record collection amount
-                collector.getStats().add(amount);
-
-                // Play collection effect
-                visualisationService.playPickupEffect(collector.getLocation());
-            });
         }
 
         // Return the collection attempt result

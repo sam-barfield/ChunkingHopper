@@ -1,7 +1,7 @@
-package sambarfield.com.chunkingHopper.feature.visualisation.task;
+package sambarfield.com.chunkingHopper.feature.effects.task;
 
 import org.bukkit.scheduler.BukkitRunnable;
-import sambarfield.com.chunkingHopper.feature.visualisation.VisualisationService;
+import sambarfield.com.chunkingHopper.feature.effects.VisualisationService;
 
 public class VisualisationTask extends BukkitRunnable {
     private final VisualisationService visualisationService;

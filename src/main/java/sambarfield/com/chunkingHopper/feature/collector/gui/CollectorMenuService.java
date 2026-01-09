@@ -8,7 +8,7 @@ import sambarfield.com.chunkingHopper.feature.collector.gui.menu.CollectorManage
 import sambarfield.com.chunkingHopper.feature.collector.item.CollectorItem;
 import sambarfield.com.chunkingHopper.feature.collector.service.CollectorService;
 import sambarfield.com.chunkingHopper.feature.linking.item.LinkerItem;
-import sambarfield.com.chunkingHopper.feature.visualisation.VisualisationService;
+import sambarfield.com.chunkingHopper.feature.effects.VisualisationService;
 import sambarfield.com.chunkingHopper.infra.config.ConfigurationService;
 import sambarfield.com.chunkingHopper.infra.gui.NavigationService;
 
