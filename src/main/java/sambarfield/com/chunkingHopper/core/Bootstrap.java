@@ -1,5 +1,9 @@
 package sambarfield.com.chunkingHopper.core;
 
+import dev.triumphteam.gui.guis.BaseGui;
+import dev.triumphteam.gui.guis.GuiListener;
+import dev.triumphteam.gui.guis.InteractionModifierListener;
+import org.bukkit.entity.Player;
 import org.bukkit.event.HandlerList;
 import org.bukkit.plugin.PluginManager;
 import sambarfield.com.chunkingHopper.feature.admin.command.MainCommand;
@@ -88,6 +92,8 @@ public class Bootstrap {
         if (visualisationService != null) visualisationService.stopTask();
         if (collectorService != null) collectorService.stopTask();
 
+        closeAllMenus();
+
         // Unregister listeners
         HandlerList.unregisterAll(plugin);
 
@@ -134,5 +140,22 @@ public class Bootstrap {
         PluginManager pm = plugin.getServer().getPluginManager();
 
         pm.registerEvents(new InteractionListener(collectorService, configService, collectorItemFactory, collectorMenuService), plugin);
+
+        // Re-register TriumphGuis listeners
+        if (!isFirstLoad) {
+            pm.registerEvents(new GuiListener(), plugin);
+            pm.registerEvents(new InteractionModifierListener(), plugin);
+        }
+
+    }
+
+    // Close all open menus
+    private void closeAllMenus() {
+        for (Player player : plugin.getServer().getOnlinePlayers()) {
+            // Check if the inventory is TriumphGUI
+            if (player.getOpenInventory().getTopInventory().getHolder() instanceof BaseGui) {
+                player.closeInventory();
+            }
+        }
     }
 }
