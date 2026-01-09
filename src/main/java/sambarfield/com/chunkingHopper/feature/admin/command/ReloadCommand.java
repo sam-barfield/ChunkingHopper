@@ -7,7 +7,6 @@ import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
 import net.kyori.adventure.text.Component;
 import sambarfield.com.chunkingHopper.core.constant.Permissions;
-import sambarfield.com.chunkingHopper.infra.config.ConfigurationService;
 
 public class ReloadCommand {
 

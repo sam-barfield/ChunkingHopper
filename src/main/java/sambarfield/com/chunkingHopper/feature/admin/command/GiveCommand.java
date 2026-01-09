@@ -17,7 +17,6 @@ import sambarfield.com.chunkingHopper.core.constant.Permissions;
 import sambarfield.com.chunkingHopper.feature.collector.item.CollectorItem;
 import sambarfield.com.chunkingHopper.feature.linking.item.LinkerItem;
 import sambarfield.com.chunkingHopper.infra.config.ConfigurationService;
-import sambarfield.com.chunkingHopper.infra.config.model.MessageSettings;
 
 import java.util.function.Supplier;
 
@@ -44,8 +43,6 @@ public class GiveCommand {
 
     private static int runGiveCommand(CommandContext<CommandSourceStack> ctx, ConfigurationService configService,
                                       CollectorItem collectorItem, LinkerItem linkerItem, Integer amountArg) {
-        MessageSettings messages = configService.getConfig().messages();
-
         try {
             final PlayerSelectorArgumentResolver targetResolver = ctx.getArgument("player", PlayerSelectorArgumentResolver.class);
             // Assuming resolve returns a list, getting first
@@ -62,26 +59,26 @@ public class GiveCommand {
                 item = linkerItem.create();
 
             } else {
-                ctx.getSource().getSender().sendMessage(messages.get("invalidItemType")); // TODO use key
+                ctx.getSource().getSender().sendMessage(configService.getMessages().general().error().invalidItemType());
                 return 0;
             }
 
             if (amount != null && amount <= 64 && amount >= 1) {
                 item.setAmount(amount);
             } else {
-                ctx.getSource().getSender().sendMessage(messages.get("invalidAmount")); // TODO use key
+                ctx.getSource().getSender().sendMessage(configService.getMessages().general().error().invalidAmount());
                 return 0;
             }
 
             target.getInventory().addItem(item);
-            ctx.getSource().getSender().sendMessage(messages.get("itemGiven", // TODO use key
+            ctx.getSource().getSender().sendMessage(configService.parse(configService.getMessages().general().itemGiven(),
                     Placeholder.unparsed("amount", amount.toString()),
                     Placeholder.unparsed("item_type", itemType),
                     Placeholder.unparsed("player_name", target.getName())));
 
             return Command.SINGLE_SUCCESS;
         } catch (CommandSyntaxException e) {
-            ctx.getSource().getSender().sendMessage(messages.get("playerNotFound")); // TODO use key
+            ctx.getSource().getSender().sendMessage(configService.getMessages().general().error().playerNotFound());
             return 0;
         }
     }

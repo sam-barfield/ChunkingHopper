@@ -23,7 +23,6 @@ public class ItemSpawnListener implements Listener {
         this.hookManager = hookManager;
     }
 
-    // TODO is ignore cancelled necessary?
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onItemSpawn(ItemSpawnEvent event) {
         Item item = event.getEntity();
@@ -48,7 +47,6 @@ public class ItemSpawnListener implements Listener {
         hookManager.getStackHook().update(item, result.remaining());
     }
 
-    // TODO is ignore cancelled necessary?
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onMobDeath(EntityDeathEvent event) {
         if (event.getDrops().isEmpty()) {

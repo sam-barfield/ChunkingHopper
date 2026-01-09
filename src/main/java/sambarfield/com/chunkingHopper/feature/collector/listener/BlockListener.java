@@ -14,7 +14,6 @@ import sambarfield.com.chunkingHopper.feature.collector.model.ChunkKey;
 import sambarfield.com.chunkingHopper.feature.collector.model.Collector;
 import sambarfield.com.chunkingHopper.feature.collector.service.CollectorService;
 import sambarfield.com.chunkingHopper.infra.config.ConfigurationService;
-import sambarfield.com.chunkingHopper.infra.config.model.MessageSettings;
 
 import java.util.UUID;
 
@@ -38,24 +37,22 @@ public class BlockListener implements Listener {
         if (!collectorItemFactory.isInstance(itemUsed))
             return;
 
-        MessageSettings messages = configService.getConfig().messages();
-
         // Check if anymore collectors can be placed in that chunk
         int collectors = collectorService.getIndex().getCollectorsInChunk(ChunkKey.from(event.getBlockPlaced().getChunk())).size();
-        if (collectors >= configService.getConfig().collector().maxCollectorsPerChunk()) {
+        if (collectors >= configService.getConfig().collector().limits().maxCollectorsPerChunk()) {
             event.setCancelled(true);
-            event.getPlayer().sendMessage(messages.get("maxCollectorsPerChunk")); //TODO use key
+            event.getPlayer().sendMessage(configService.getMessages().collector().limit().maxCollectorsChunk());
             return;
         }
 
         // Check if the player has exceeded their collector limit
         int playerCollectors = collectorService.getIndex().getByPlayer(event.getPlayer().getUniqueId()).size();
-        int defaultLimit = configService.getConfig().collector().defaultCollectorsLimit();
+        int defaultLimit = configService.getConfig().collector().limits().defaultCollectorsLimit();
         int permissableLimit = Permissions.MAX_COLLECTORS.getLimit(event.getPlayer(), defaultLimit);
 
         if (playerCollectors >= permissableLimit) {
             event.setCancelled(true);
-            event.getPlayer().sendMessage(messages.get("maxCollectorsPerPlayer")); //TODO use key
+            event.getPlayer().sendMessage(configService.getMessages().collector().limit().maxCollectorsPlayer());
             return;
         }
 
@@ -75,7 +72,6 @@ public class BlockListener implements Listener {
 
     @EventHandler
     public void onBreak(BlockBreakEvent event) {
-        // TODO potential cause of ghost collectors?
         if (!(event.getBlock().getState() instanceof TileState state))
             return;
 

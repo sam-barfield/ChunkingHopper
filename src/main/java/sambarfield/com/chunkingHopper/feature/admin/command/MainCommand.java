@@ -8,7 +8,6 @@ import sambarfield.com.chunkingHopper.core.ChunkingHopper;
 import sambarfield.com.chunkingHopper.feature.collector.command.ManageCommand;
 import sambarfield.com.chunkingHopper.feature.collector.gui.CollectorMenuService;
 import sambarfield.com.chunkingHopper.feature.collector.item.CollectorItem;
-import sambarfield.com.chunkingHopper.feature.collector.service.CollectorService;
 import sambarfield.com.chunkingHopper.feature.linking.item.LinkerItem;
 import sambarfield.com.chunkingHopper.infra.config.ConfigurationService;
 
@@ -16,13 +15,13 @@ import java.util.function.Supplier;
 
 public class MainCommand {
 
-    public static void registerCommands(ChunkingHopper plugin, Supplier<CollectorService> collectorServiceProvider,
-                                        Supplier<ConfigurationService> configServiceProvider, Supplier<CollectorItem> collectorItemProvider,
-                                        Supplier<LinkerItem> linkerItemProvider, Runnable reloadAction, Supplier<CollectorMenuService> menuServiceProvider) {
+    public static void registerCommands(ChunkingHopper plugin, Supplier<ConfigurationService> configServiceProvider,
+                                        Supplier<CollectorItem> collectorItemProvider, Supplier<LinkerItem> linkerItemProvider,
+                                        Runnable reloadAction, Supplier<CollectorMenuService> menuServiceProvider) {
         LiteralCommandNode<CommandSourceStack> buildCommand = Commands.literal("chunkinghopper")
                 .then(GiveCommand.createCommand(configServiceProvider, collectorItemProvider, linkerItemProvider))
                 .then(ReloadCommand.createCommand(reloadAction))
-                .then(ManageCommand.createCommand(collectorServiceProvider, configServiceProvider, menuServiceProvider))
+                .then(ManageCommand.createCommand(configServiceProvider, menuServiceProvider))
                 .build();
 
         plugin.getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS,

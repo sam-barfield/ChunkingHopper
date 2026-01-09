@@ -31,8 +31,7 @@ public class VisualisationService {
     public void startTask() {
         stopTask();
 
-        // TODO rename config value to visualisationIntervalTicks
-        long interval = configService.getConfig().collector().visualisationTaskTicks();
+        long interval = configService.getConfig().visualisation().intervalTicks();
         long startDelayTicks = 100L;
 
         this.activeTask = new VisualisationTask(this).runTaskTimer(plugin, startDelayTicks, interval);
@@ -60,16 +59,16 @@ public class VisualisationService {
             if (current.getSource().equals(visual.getSource())) {
                 // Same type and same source = disable visual
                 activeTypes.remove(type);
-                player.sendMessage(configService.getConfig().messages().get("visualiseDisabled"));  // TODO use key
+                player.sendMessage(configService.getMessages().visualisation().toggleDisabled());
             } else {
                 // Same type but different source = switch visual
                 activeTypes.put(type, visual);
-                player.sendMessage(configService.getConfig().messages().get("visualiseSwitched"));  // TODO use key
+                player.sendMessage(configService.getMessages().visualisation().toggleSwitched());
             }
         } else {
             // New type = add visual
             activeTypes.put(type, visual);
-            player.sendMessage(configService.getConfig().messages().get("visualiseEnabled")); // TODO use key
+            player.sendMessage(configService.getMessages().visualisation().toggleEnabled());
         }
     }
 

@@ -9,7 +9,6 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import sambarfield.com.chunkingHopper.core.ChunkingHopper;
 import sambarfield.com.chunkingHopper.infra.config.ConfigurationService;
-import sambarfield.com.chunkingHopper.infra.config.model.MessageSettings;
 
 import java.util.UUID;
 
@@ -26,12 +25,10 @@ public class LinkerItem {
     }
 
     public ItemStack create() {
-        MessageSettings messages = configService.getConfig().messages();
-
         ItemStack item = new ItemStack(Material.WOODEN_HOE);
         ItemMeta meta = item.getItemMeta();
 
-        meta.displayName(messages.get("collectorLinkerName"));
+        meta.displayName(configService.getMessages().linking().itemName());
 
         meta.getPersistentDataContainer().set(linkerKey, PersistentDataType.BYTE, (byte) 1);
         meta.getPersistentDataContainer().set(uniqueIdKey, PersistentDataType.STRING, UUID.randomUUID().toString());

@@ -77,10 +77,6 @@ public class CollectorIndex {
         return idIndex.get(id);
     }
 
-    public int getByIdIndexSize() {
-        return idIndex.size();
-    }
-
     public Set<Collector> getByPlayer(UUID playerUuid) {
         return playerIndex.getOrDefault(playerUuid, Collections.emptySet());
     }

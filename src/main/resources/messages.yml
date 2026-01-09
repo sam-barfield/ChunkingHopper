@@ -1,0 +1,99 @@
+general:
+  error:
+    no-permission-cmd: "<red>You do not have permission to use this command."
+    player-not-found: "<red>Player not found."
+    player-only-cmd: "<red>This command can only be used by players."
+    invalid-arguments: "<red>Invalid arguments. Please use /chunkinghopper help for more information."
+    invalid-amount: "<red>Invalid amount."
+    invalid-item-type: "<red>Invalid item type. Use 'collector' or 'linker'."
+  item-given: "<gray>Gave <aqua><amount> <item_type></aqua>(s) to <green><player_name></green>."
+
+visualisation:
+  toggle-enabled: "<gray>Visualisation <green>enabled.</green>"
+  toggle-disabled: "<gray>Visualisation <red>disabled.</red>"
+  toggle-switched: "<gray>Visualisation <green>switched.</green>"
+
+linking:
+  item-name: "<italic:false><aqua>Linking Tool"
+  connecting:
+    collector-selected: "<aqua>Collector Selected! <gray>Now right-click a target to link it."
+    connection-success: "<green>Success!</green> <gray>This collector is now linked to the target at <link_location>."
+    invalid-target: "<red>Invalid target! <gray>Please click a Chest, Barrel, Dispenser, Dropper or Shulker Box."
+    advice: "<gray>Right-click a <aqua>collector</aqua> first to start the linking process."
+    invalid-distance: "<red>Storage link distance of <distance> is too far. Max is <max_distance>."
+  tool-button:
+    title: "<italic:false><white>Linking Tool"
+    lore:
+      - "<italic:false><gray>Click to get a <aqua>Linking Tool</aqua>."
+    disabled: "<red>Linker tool retrieval is disabled in config."
+    retrieved: "<gray>You received a <aqua>Linking Tool</aqua>."
+    retrieval-failed-full-inv: "<red>Your inventory is full, make some room!"
+
+collector:
+  item-name: "<italic:false><dark_gray>Chunk Collector (Level <level>)"
+  invalid-owner: "<red>You do not own this collector."
+  data-missing: "<red>Error: Collector data not found in database."
+  upgrade:
+    unavailable-pp: "<red>PlayerPoints is not installed. Upgrades are disabled."
+    unavailable-config: "<red>Upgrades are disabled in the config."
+    not-enough-credits: "<red>Not enough credits."
+    success: "<gray>Upgraded collector to <green>Level 2</green>. Range increased to <aqua><range></aqua>."
+  limit:
+    max-collectors-chunk: "<red>You can have no more collectors in this chunk."
+    max-collectors-player: "<red>You have reached your limit on collectors."
+  menu:
+    main-menu:
+      title: "<collector_name> - Settings"
+      upgrade-button:
+        title: "<italic:false><white>Upgrade to <aqua>Level 2</aqua>"
+        title-max: "<italic:false><white>Max Level"
+        lore:
+          - "<italic:false><gray>Current range: <aqua><range></aqua>"
+          - "<italic:false><gray>Cost: <gold><upgrade_cost></gold> Credits. <aqua>Click to upgrade.</aqua>"
+      filter-button:
+        title: "<italic:false><white>Item Filter"
+        lore:
+          - "<italic:false><gray>Current mode: <aqua><filter_mode></aqua>"
+      storage-link-button:
+        title: "<italic:false><white>Linked Storage"
+        lore:
+          - "<italic:false><gray>Target: <aqua><storage_location></aqua>"
+          - "<italic:false><gray>Fullness: <aqua><storage_fullness></aqua>"
+      visualise-button:
+        title: "<italic:false><white>Visualise Range"
+        lore:
+          - "<italic:false><gray>Click to toggle visualisation."
+      rename-button:
+        title: "<italic:false><white>Rename Collector"
+        lore:
+          - "<italic:false><gray>Current: <aqua><collector_name></aqua>"
+        success: "<gray>Collector renamed to <aqua><new_name></aqua>."
+      status-button:
+        title: "<italic:false><white>Collector Status"
+        lore:
+          - "<italic:false><gray>Owner: <aqua><owner_name></aqua>"
+          - "<italic:false><gray>Rate: <aqua><rate_second></aqua> item/s."
+          - "<italic:false><gray>Rate: <aqua><rate_minute></aqua> item/min."
+      teleport-button:
+        title: "<italic:false><white>Teleport"
+        lore:
+          - "<italic:false><gray>Teleport to this collector."
+    filter-menu:
+      title: "Filter - <filter_mode>"
+      mode-button:
+        title: "<italic:false><gray>Mode: <aqua><filter_mode></aqua>"
+      invalid-filter-item: "<red>You cannot filter collector items."
+      filter-is-full: "<red>The filter is full."
+    manage-menu:
+      title: "<collector_name> - Manage"
+      manage-collector-button:
+        title: "<italic:false><aqua><collector_name>"
+        lore:
+          - "<italic:false><gray>Level: <aqua><level></aqua>"
+          - "<italic:false><gray>Rate: <aqua><rate_second></aqua> item/s."
+          - "<italic:false><gray>Rate: <aqua><rate_minute></aqua> item/min."
+          - "<italic:false><gray>Location: <aqua><location></aqua>"
+        failed-full: "<italic:false><red>Collect Failed - Storage Full"
+    shared:
+      refresh-button:
+        title: "<italic:false><white>Refresh"

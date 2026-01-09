@@ -34,7 +34,7 @@ public class ItemScannerTask extends BukkitRunnable {
 
                 // We need to check the age of the item is longer than a second,
                 // otherwise the scanner will fight with the item spawn listener.
-                if (item.getTicksLived() < configService.getConfig().collector().scannerItemAgeDelayTicks())
+                if (item.getTicksLived() < configService.getConfig().collector().scanner().itemAgeDelayTicks())
                     continue;
 
                 int totalAmount = hookManager.getStackHook().getAmount(item);

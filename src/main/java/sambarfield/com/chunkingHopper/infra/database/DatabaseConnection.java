@@ -4,7 +4,6 @@ import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import sambarfield.com.chunkingHopper.core.ChunkingHopper;
 import sambarfield.com.chunkingHopper.infra.config.ConfigurationService;
-import sambarfield.com.chunkingHopper.infra.config.model.DatabaseSettings;
 
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -23,20 +22,18 @@ public class DatabaseConnection {
     // Attempt to connect to the database
     public boolean connect() {
         try {
-            DatabaseSettings dbSettings = configService.getConfig().database();
-
-            if (dbSettings == null) {
+            if (configService.getConfig().database() == null) {
                 plugin.getLogger().warning("Database config is missing.");
                 return false;
             }
 
             HikariConfig config = new HikariConfig();
             config.setJdbcUrl(String.format("jdbc:mysql://%s:%s/%s",
-                    dbSettings.host(),
-                    dbSettings.port(),
-                    dbSettings.database()));
-            config.setUsername(dbSettings.username());
-            config.setPassword(dbSettings.password());
+                    configService.getConfig().database().host(),
+                    configService.getConfig().database().port(),
+                    configService.getConfig().database().database()));
+            config.setUsername(configService.getConfig().database().username());
+            config.setPassword(configService.getConfig().database().password());
 
             // Performance Optimization for MySQL
             config.addDataSourceProperty("cachePrepStmts", "true");

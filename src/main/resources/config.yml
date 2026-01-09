@@ -6,94 +6,21 @@ database:
   password: "hopper"
 
 collector:
-  allowUpgrades: true
-  upgradeCreditCost: 50000
-  allowCollectorVisualisation: true
-  allowLinkerRetrieval: true
-  scannerItemAgeDelayTicks: 20
-  scannerIntervalTicks: 20
-  maxCollectorsPerChunk: 3
-  visualisationTaskTicks: 10
-  defaultCollectorsLimit: 12
-  maxStorageLinkDistance: 100
+  upgrades:
+    allow-upgrades: true
+    upgrade-credit-cost: 50000
+  scanner:
+    item-age-delay-ticks: 20
+    interval-ticks: 20
+  limits:
+    max-collectors-per-chunk: 3
+    default-collectors-limit: 12
 
-messages:
-  collectorItemName: "<italic:false><dark_gray>Chunk Collector (Level <level>)"
-  collectorLinkerName: "<italic:false><aqua>Linking Tool"
+linking:
+  limits:
+    allow-linker-retrieval: true
+    max-storage-link-distance: 100
 
-  visualiseEnabled: "<gray>Visualisation <green>enabled.</green>"
-  visualiseDisabled: "<gray>Visualisation <red>disabled.</red>"
-  visualiseSwitched: "<gray>Visualisation <green>switched.</green>"
-
-  noPermission: "<red>You do not have permission to use this command."
-  playerOnlyCommand: "<red>This command can only be used by players."
-  invalidArguments: "<red>Invalid arguments. Please use /chunkinghopper help for more information."
-  playerNotFound: "<red>Player not found."
-  invalidAmount: "<red>Invalid amount."
-  invalidItemType: "<red>Invalid item type. Use 'collector' or 'linker'."
-  itemGiven: "<gray>Gave <aqua><amount> <item_type></aqua>(s) to <green><player_name></green>."
-  invalidOwner: "<red>You do not own this collector."
-  collectorDataMissing: "<red>Error: Collector data not found in database."
-  maxCollectorsPerChunk: "<red>You can have no more collectors in this chunk."
-  maxCollectorsPerPlayer: "<red>You have reached your limit on collectors."
-
-  linkerToCollector: "<aqua>Collector Selected! <gray>Now right-click a target to link it."
-  linkerSuccess: "<green>Success!</green> <gray>This collector is now linked to the target at <link_location>."
-  linkerInvalidTarget: "<red>Invalid target! <gray>Please click a Chest, Barrel, Dispenser, Dropper or Shulker Box."
-  linkerAdvice: "<gray>Right-click a <aqua>collector</aqua> first to start the linking process."
-  linkInvalidWorld: "<red>You cannot link across different worlds."
-  linkInvalidDistance: "<red>Storage link distance of <distance> is too far. Max is <max_distance>."
-
-  invalidIslandPrivilege: "<red>Access denied. Ask island owner to grant you permission."
-  linkInvalidIsland: "<red>You cannot link across different islands."
-
-  mainMenuTitle: "<collector_name> - Settings"
-  upgradeButtonTitle: "<italic:false><white>Upgrade to <aqua>Level 2</aqua>"
-  upgradeButtonTitleMaxed: "<italic:false><white>Max Level"
-  upgradeButtonLore: "<italic:false><gray>Current range: <aqua><range></aqua>"
-  upgradeButtonLorePrice: "<italic:false><gray>Cost: <gold><upgrade_cost></gold> Credits. <aqua>Click to upgrade.</aqua>"
-  upgradesUnavailablePP: "<red>PlayerPoints is not installed. Upgrades are disabled."
-  upgradesUnavailableConfig: "<red>Upgrades are disabled in the config."
-  upgradeNotEnoughCredits: "<red>Not enough credits."
-  upgradeSuccess: "<gray>Upgraded collector to <green>Level 2</green>. Range increased to <aqua><range></aqua>."
-
-  itemFilterButton: "<italic:false><white>Item Filter"
-  itemFilterButtonLore: "<italic:false><gray>Current mode: <aqua><filter_mode></aqua>"
-  itemFilterMenuTitle: "Filter - <filter_mode>"
-  itemFilterModeButtonTitle: "<italic:false><gray>Mode: <aqua><filter_mode></aqua>"
-  invalidFilterItem: "<red>You cannot filter collector items."
-  filterIsFull: "<red>The filter is full."
-
-  linkedStorageButtonTitle: "<italic:false><white>Linked Storage"
-  linkedStorageButtonLore1: "<italic:false><gray>Target: <aqua><storage_location></aqua>"
-  linkedStorageButtonLore2: "<italic:false><gray>Fullness: <aqua><storage_fullness></aqua>"
-
-  visualiseRangeButtonTitle: "<italic:false><white>Visualise Range"
-  visualiseRangeButtonLore: "<italic:false><gray>Click to toggle visualisation."
-  visualiseRangeDisabledInConfig: "<red>Visualisation is disabled in config."
-
-  linkerToolButtonTitle: "<italic:false><white>Linking Tool"
-  linkerToolButtonLore: "<italic:false><gray>Click to get a <aqua>Linking Tool</aqua>."
-  linkerRetrievalDisabled: "<red>Linker tool retrieval is disabled in config."
-  linkerRetrieved: "<gray>You received a <aqua>Linking Tool</aqua>."
-  linkerRetrievalFailedFullInventory: "<red>Your inventory is full, make some room!"
-
-  renameButtonTitle: "<italic:false><white>Rename Collector"
-  renameButtonLore: "<italic:false><gray>Current: <aqua><collector_name></aqua>"
-  renameSuccess: "<gray>Collector renamed to <aqua><new_name></aqua>."
-
-  collectorStatusButtonTitle: "<italic:false><white>Collector Status"
-  collectorStatusButtonLore1: "<italic:false><gray>Owner: <aqua><owner_name></aqua>"
-  collectorStatusButtonLore2: "<italic:false><gray>Rate: <aqua><rate_second></aqua> item/s."
-  collectorStatusButtonLore3: "<italic:false><gray>Rate: <aqua><rate_minute></aqua> item/min."
-
-  manageMenuTitle: "<dark_gray><player_name> - Manage"
-  manageCollectorName: "<aqua><collector_name>"
-  manageCollectorLore: "<italic:false><gray>Level: <aqua><level></aqua>"
-  manageCollectorLore2: "<italic:false><gray>Rate: <aqua><rate_second></aqua> item/s."
-  manageCollectorLore3: "<italic:false><gray>Rate: <aqua><rate_minute></aqua> item/min."
-  manageCollectorLore4: "<italic:false><gray>Location: <aqua><location></aqua>"
-  manageCollectorTeleportName: "<italic:false><white>Teleport"
-  manageCollectorTeleportLore: "<italic:false><gray>Teleport to this collector."
-
-  refreshButtonTitle: "<italic:false><white>Refresh"
+visualisation:
+  allow-collector-visualisation: true
+  interval-ticks: 10

@@ -31,6 +31,7 @@ dependencies {
     compileOnly 'dev.rosewood:rosestacker:1.5.37'
     implementation 'net.wesjd:anvilgui:1.10.11-SNAPSHOT'
     compileOnly 'com.bgsoftware:SuperiorSkyblockAPI:2025.2.1'
+    implementation 'org.spongepowered:configurate-yaml:4.2.0'
 }
 
 tasks {

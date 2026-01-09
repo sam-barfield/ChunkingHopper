@@ -18,10 +18,6 @@ public enum Permissions {
         this.node = node;
     }
 
-    public String getNode() {
-        return node;
-    }
-
     public boolean has(Permissible permissible) {
         return permissible.hasPermission(this.node);
     }

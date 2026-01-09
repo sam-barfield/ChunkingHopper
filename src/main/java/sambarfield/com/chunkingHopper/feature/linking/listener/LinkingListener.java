@@ -17,7 +17,6 @@ import sambarfield.com.chunkingHopper.feature.collector.service.CollectorService
 import sambarfield.com.chunkingHopper.feature.linking.item.LinkerItem;
 import sambarfield.com.chunkingHopper.feature.linking.service.LinkerService;
 import sambarfield.com.chunkingHopper.infra.config.ConfigurationService;
-import sambarfield.com.chunkingHopper.infra.config.model.MessageSettings;
 
 import java.util.UUID;
 
@@ -57,7 +56,6 @@ public class LinkingListener implements Listener {
     }
 
     private void handleLinking(Player player, Block block) {
-        MessageSettings messages = configService.getConfig().messages();
         Collector pending = linkerService.getLinkingSession(player);
         Collector clickedCollector = null;
 
@@ -91,13 +89,13 @@ public class LinkingListener implements Listener {
                 collectorService.updateCollector(pending);
                 linkerService.endLinking(player);
 
-                player.sendMessage(messages.get("linkerSuccess", Placeholder.unparsed("link_location",
-                        block.getX() + ", " + block.getY() + ", " + block.getZ()))); // TODO use key
+                player.sendMessage(configService.parse(configService.getMessages().linking().connecting().connectionSuccess(),
+                        Placeholder.unparsed("link_location", block.getX() + ", " + block.getY() + ", " + block.getZ())));
             } else {
-                player.sendMessage(messages.get("linkerinvalidtarget")); // TODO use key
+                player.sendMessage(configService.getMessages().linking().connecting().invalidTarget());
             }
         } else {
-            player.sendMessage(messages.get("linkerAdvice"));
+            player.sendMessage(configService.getMessages().linking().connecting().advice());
         }
     }
 }

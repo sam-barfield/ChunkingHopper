@@ -12,14 +12,12 @@ import org.bukkit.entity.Player;
 import sambarfield.com.chunkingHopper.core.constant.Permissions;
 import sambarfield.com.chunkingHopper.feature.collector.gui.CollectorMenuContext;
 import sambarfield.com.chunkingHopper.feature.collector.gui.CollectorMenuService;
-import sambarfield.com.chunkingHopper.feature.collector.service.CollectorService;
 import sambarfield.com.chunkingHopper.infra.config.ConfigurationService;
-import sambarfield.com.chunkingHopper.infra.config.model.MessageSettings;
 
 import java.util.function.Supplier;
 
 public class ManageCommand {
-    public static LiteralArgumentBuilder<CommandSourceStack> createCommand(Supplier<CollectorService> collectorServiceProvider, Supplier<ConfigurationService> configServiceProvider,
+    public static LiteralArgumentBuilder<CommandSourceStack> createCommand(Supplier<ConfigurationService> configServiceProvider,
                                                                            Supplier<CollectorMenuService> menuServiceProvider) {
         return Commands.literal("manage")
             .requires(sender -> Permissions.MANAGE.has(sender.getSender()))
@@ -31,10 +29,9 @@ public class ManageCommand {
 
     private static int runManageCommand(CommandContext<CommandSourceStack> ctx, ConfigurationService configService,
                                         CollectorMenuService menuService) {
-        MessageSettings messages = configService.getConfig().messages();
 
         if (!(ctx.getSource().getSender() instanceof Player player)) {
-            ctx.getSource().getSender().sendMessage(messages.get("playerOnlyCommand")); //TODO use key
+            ctx.getSource().getSender().sendMessage(configService.getMessages().general().error().playerOnlyCmd());
             return 0;
         }
 
@@ -45,10 +42,8 @@ public class ManageCommand {
     // Manage another player's collectors
     private static int runManageForPlayerCommand(CommandContext<CommandSourceStack> ctx, ConfigurationService configService,
                                                  CollectorMenuService menuService) {
-        MessageSettings messages = configService.getConfig().messages();
-
         if (!(ctx.getSource().getSender() instanceof Player player)) {
-            ctx.getSource().getSender().sendMessage(messages.get("playerOnlyCommand")); //TODO use key
+            ctx.getSource().getSender().sendMessage(configService.getMessages().general().error().playerOnlyCmd());
             return 0;
         }
 
@@ -59,7 +54,7 @@ public class ManageCommand {
             menuService.openManageMenu(CollectorMenuContext.manage(player, target));
             return Command.SINGLE_SUCCESS;
         } catch (CommandSyntaxException e) {
-            ctx.getSource().getSender().sendMessage(messages.get("playerNotFound")); // TODO use key
+            ctx.getSource().getSender().sendMessage(configService.getMessages().general().error().playerNotFound());
             return 0;
         }
     }

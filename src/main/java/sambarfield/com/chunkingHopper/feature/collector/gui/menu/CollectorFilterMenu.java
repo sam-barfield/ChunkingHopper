@@ -17,7 +17,6 @@ import sambarfield.com.chunkingHopper.feature.collector.model.Collector;
 import sambarfield.com.chunkingHopper.feature.collector.service.CollectorService;
 import sambarfield.com.chunkingHopper.feature.linking.item.LinkerItem;
 import sambarfield.com.chunkingHopper.infra.config.ConfigurationService;
-import sambarfield.com.chunkingHopper.infra.config.model.MessageSettings;
 import sambarfield.com.chunkingHopper.infra.gui.BaseGui;
 
 public class CollectorFilterMenu extends BaseGui {
@@ -38,13 +37,11 @@ public class CollectorFilterMenu extends BaseGui {
         this.linkerItemFactory = linkerItemFactory;
     }
 
-    //TODO use key
     public void open(CollectorMenuContext ctx) {
-        MessageSettings messages = configService.getConfig().messages();
         String mode = ctx.collector().getFilter().isWhitelist() ? "Whitelist" : "Blacklist";
 
         Gui gui = Gui.gui()
-                .title(messages.get("itemFilterMenuTitle", Placeholder.unparsed("filter_mode", mode)))
+                .title(configService.parse(configService.getMessages().collector().menu().filterMenu().title(), Placeholder.unparsed("filter_mode", mode)))
                 .rows(6)
                 .disableAllInteractions()
                 .create();
@@ -60,7 +57,7 @@ public class CollectorFilterMenu extends BaseGui {
 
         // Toggle Mode
         gui.setItem(6, 5, ItemBuilder.from(ctx.collector().getFilter().isWhitelist() ? Material.WHITE_CONCRETE : Material.BLACK_CONCRETE)
-            .name(messages.get("itemFilterModeButtonTitle", Placeholder.unparsed("filter_mode", mode)))
+            .name(configService.parse(configService.getMessages().collector().menu().filterMenu().modeButton().title(), Placeholder.unparsed("filter_mode", mode)))
             .asGuiItem(event -> {
                 ctx.collector().getFilter().setWhitelist(!ctx.collector().getFilter().isWhitelist());
                 collectorService.updateCollector(ctx.collector());
@@ -90,14 +87,11 @@ public class CollectorFilterMenu extends BaseGui {
         gui.open(ctx.viewer());
     }
 
-    //TODO use keys
     private void addFilterItem(Player player, Collector collector, ItemStack item, Gui gui) {
-        MessageSettings messages = configService.getConfig().messages();
-
         // Prevent filtering the tools
         if (collectorItemFactory.isInstance(item)
                 || linkerItemFactory.isInstance(item)) {
-            player.sendMessage(messages.get("invalidFilterItem"));
+            player.sendMessage(configService.getMessages().collector().menu().filterMenu().invalidFilterItem());
             return;
         }
 
@@ -107,7 +101,7 @@ public class CollectorFilterMenu extends BaseGui {
 
         // Filter is full
         if (collector.getFilter().getItems().size() >= 45) {
-            player.sendMessage(messages.get("filterIsFull"));
+            player.sendMessage(configService.getMessages().collector().menu().filterMenu().filterIsFull());
             return;
         }
 

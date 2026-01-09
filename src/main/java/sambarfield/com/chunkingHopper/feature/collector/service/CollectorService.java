@@ -18,7 +18,6 @@ import sambarfield.com.chunkingHopper.feature.collector.model.CollectorResult;
 import sambarfield.com.chunkingHopper.feature.collector.persistence.CollectorRepository;
 import sambarfield.com.chunkingHopper.feature.collector.task.ItemScannerTask;
 import sambarfield.com.chunkingHopper.infra.config.ConfigurationService;
-import sambarfield.com.chunkingHopper.infra.config.model.MessageSettings;
 import sambarfield.com.chunkingHopper.infra.hooks.HookManager;
 
 public class CollectorService {
@@ -47,7 +46,7 @@ public class CollectorService {
     public void startTask() {
         stopTask();
 
-        long interval = configService.getConfig().collector().scannerIntervalTicks();
+        long interval = configService.getConfig().collector().scanner().intervalTicks();
         long startDelayTicks = 100L;
 
         this.activeTask = new ItemScannerTask(this, hookManager, configService).runTaskTimer(plugin, startDelayTicks, interval);
@@ -79,14 +78,13 @@ public class CollectorService {
             return AccessResult.allow();
         }
 
-        // SuperiorSkyblock2 - If access is granted by the island owner - allow access
         // If the protection hook is specific (handles object level privileges like access rather than build/destroy),
         // then we can assume permission is granted.
         if (hookManager.getProtectionHook().isSpecificAt(collector.getLocation())) {
             return AccessResult.allow();
         }
 
-        return AccessResult.denied(configService.getConfig().messages().get("no-owner-msg")); //TODO use key
+        return AccessResult.denied(configService.getMessages().collector().invalidOwner());
     }
 
     public CollectorIndex getIndex() {
@@ -95,7 +93,7 @@ public class CollectorService {
 
     public void updateCollector(Collector collector) {
         index.updateCollector(collector);
-        repository.save(collector); //TODO validate db saves when it should
+        repository.save(collector);
     }
 
     public void registerCollector(Collector collector) {
@@ -122,25 +120,22 @@ public class CollectorService {
         return collectionEngine.processItemStack(stack, loc);
     }
 
-    // TODO use keys
     public boolean handleUpgrade(CollectorMenuContext ctx, boolean isMax, int cost) {
         if (isMax) return false;
 
-        MessageSettings messages = configService.getConfig().messages();
-
         if (!Bukkit.getPluginManager().isPluginEnabled("PlayerPoints")) {
-            ctx.viewer().sendMessage(messages.get("upgradesUnavailablePP"));
+            ctx.viewer().sendMessage(configService.getMessages().collector().upgrade().unavailablePp());
             return false;
         }
 
-        if (!configService.getConfig().collector().allowUpgrades()) {
-            ctx.viewer().sendMessage(messages.get("upgradesUnavailableConfig"));
+        if (!configService.getConfig().collector().upgrades().allowUpgrades()) {
+            ctx.viewer().sendMessage(configService.getMessages().collector().upgrade().unavailableConfig());
             return false;
         }
 
         boolean success = PlayerPoints.getInstance().getAPI().take(ctx.viewer().getUniqueId(), cost);
         if (!success) {
-            ctx.viewer().sendMessage(messages.get("upgradeNotEnoughCredits"));
+            ctx.viewer().sendMessage(configService.getMessages().collector().upgrade().notEnoughCredits());
             return false;
         }
 
@@ -149,7 +144,7 @@ public class CollectorService {
         collectorItem.updateStateWithLevel(ctx.collector(), 2);
         updateCollector(ctx.collector());
 
-        ctx.viewer().sendMessage(messages.get("upgradeSuccess", Placeholder.unparsed("range", "3x3 Chunks")));
+        ctx.viewer().sendMessage(configService.parse(configService.getMessages().collector().upgrade().success(), Placeholder.unparsed("range", "3x3 Chunks")));
         return true;
     }
 

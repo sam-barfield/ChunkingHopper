@@ -15,9 +15,9 @@ import sambarfield.com.chunkingHopper.feature.collector.gui.CollectorMenuService
 import sambarfield.com.chunkingHopper.feature.collector.model.Collector;
 import sambarfield.com.chunkingHopper.feature.collector.service.CollectorService;
 import sambarfield.com.chunkingHopper.infra.config.ConfigurationService;
-import sambarfield.com.chunkingHopper.infra.config.model.MessageSettings;
 import sambarfield.com.chunkingHopper.infra.gui.BaseGui;
 
+import java.util.List;
 import java.util.Set;
 
 public class CollectorManageMenu extends BaseGui {
@@ -32,12 +32,9 @@ public class CollectorManageMenu extends BaseGui {
         this.menuService = menuService;
     }
 
-    // TODO use keys
     public void open(CollectorMenuContext ctx) {
-        MessageSettings messages = configService.getConfig().messages();
-
         PaginatedGui gui = Gui.paginated()
-                .title(messages.get("manageMenuTitle", Placeholder.unparsed("player_name", ctx.target().getName())))
+                .title(configService.parse(configService.getMessages().collector().menu().manageMenu().title(), Placeholder.unparsed("player_name", ctx.target().getName())))
                 .rows(6)
                 .pageSize(45)
                 .disableAllInteractions()
@@ -49,10 +46,7 @@ public class CollectorManageMenu extends BaseGui {
         gui.open(ctx.viewer());
     }
 
-    // TODO use keys
     private void addPlayerCollectors(PaginatedGui gui, CollectorMenuContext ctx) {
-        MessageSettings messages = configService.getConfig().messages();
-
         Set<Collector> targetCollectors = collectorService.getIndex().getByPlayer(ctx.target().getUniqueId());
         if (targetCollectors.isEmpty()) return;
 
@@ -68,18 +62,15 @@ public class CollectorManageMenu extends BaseGui {
                     )
             };
 
-            // TODO decoration into config
-            // TODO add config for collect failed storage full
+            List<String> lore = configService.getMessages().collector().menu().manageMenu().manageCollectorButton().lore();
+            if (collector.isFullOnLastPickup()) {
+                lore.add(configService.getMessages().collector().menu().manageMenu().manageCollectorButton().failedFull());
+            }
+
             gui.addItem(
                 ItemBuilder.from(collector.isFullOnLastPickup() ? Material.FURNACE_MINECART : Material.HOPPER_MINECART)
-                    .name(messages.get("manageCollectorName", Placeholder.unparsed("collector_name", collector.getName())).decoration(TextDecoration.ITALIC, false))
-                    .lore(
-                        messages.get("manageCollectorLore", placeholders),
-                        messages.get("manageCollectorLore2", placeholders),
-                        messages.get("manageCollectorLore3", placeholders),
-                        messages.get("manageCollectorLore4", placeholders),
-                        collector.isFullOnLastPickup() ? Component.text("Collect Failed - Storage Full").color(NamedTextColor.RED).decoration(TextDecoration.ITALIC, false) : null
-                    )
+                    .name(configService.parse(configService.getMessages().collector().menu().manageMenu().manageCollectorButton().title(), Placeholder.unparsed("collector_name", collector.getName())))
+                    .lore(configService.parseList(lore, placeholders))
                     .asGuiItem(event -> menuService.openMainMenu(ctx.forCollector(collector)))
             );
         }

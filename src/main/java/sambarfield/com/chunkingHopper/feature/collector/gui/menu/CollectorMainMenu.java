@@ -24,8 +24,6 @@ import sambarfield.com.chunkingHopper.feature.linking.item.LinkerItem;
 import sambarfield.com.chunkingHopper.feature.visualisation.VisualisationService;
 import sambarfield.com.chunkingHopper.feature.visualisation.type.BoundaryVisualisation;
 import sambarfield.com.chunkingHopper.infra.config.ConfigurationService;
-import sambarfield.com.chunkingHopper.infra.config.model.CollectorSettings;
-import sambarfield.com.chunkingHopper.infra.config.model.MessageSettings;
 import sambarfield.com.chunkingHopper.infra.gui.BaseGui;
 import sambarfield.com.chunkingHopper.util.ChunkUtils;
 import sambarfield.com.chunkingHopper.util.InventoryUtils;
@@ -55,13 +53,9 @@ public class CollectorMainMenu extends BaseGui {
         this.plugin = plugin;
     }
 
-    //TODO use key
     public void open(CollectorMenuContext ctx) {
-        MessageSettings messages = configService.getConfig().messages();
-        CollectorSettings settings = configService.getConfig().collector();
-
         Gui gui = Gui.gui()
-                .title(messages.get("mainMenuTitle", Placeholder.unparsed("collector_name", ctx.collector().getName()))) //TODO use key
+                .title(configService.parse(configService.getMessages().collector().menu().mainMenu().title(), Placeholder.unparsed("collector_name", ctx.collector().getName())))
                 .rows(6)
                 .disableAllInteractions()
                 .create();
@@ -69,7 +63,7 @@ public class CollectorMainMenu extends BaseGui {
         gui.getFiller().fillBottom(ItemBuilder.from(Material.BLACK_STAINED_GLASS_PANE).name(Component.empty()).asGuiItem());
         List<GuiItem> buttons = new ArrayList<>();
 
-        if (settings.allowUpgrades()) {
+        if (configService.getConfig().collector().upgrades().allowUpgrades()) {
             buttons.add(getUpgradeButton(ctx));
         }
 
@@ -80,7 +74,7 @@ public class CollectorMainMenu extends BaseGui {
             buttons.add(getTeleportButton(ctx));
         }
 
-        if (!ctx.manageMode() && settings.allowCollectorVisualisation()) {
+        if (!ctx.manageMode() && configService.getConfig().visualisation().allowCollectorVisualisation()) {
             buttons.add(getVisualiseButton(ctx));
         }
 
@@ -104,14 +98,12 @@ public class CollectorMainMenu extends BaseGui {
         gui.open(ctx.viewer());
     }
 
-    // TODO use keys + add italic false to rename button name
     // Rename collector button
     private GuiItem getRenameButton(CollectorMenuContext ctx) {
-        MessageSettings messages = configService.getConfig().messages();
-
         return ItemBuilder.from(Material.NAME_TAG)
-            .name(messages.get("renameButtonTitle"))
-            .lore(messages.get("renameButtonLore", Placeholder.unparsed("collector_name", ctx.collector().getName())))
+            .name(configService.getMessages().collector().menu().mainMenu().renameButton().title())
+            .lore(configService.parseList(configService.getMessages().collector().menu().mainMenu().renameButton().lore(),
+                    Placeholder.unparsed("collector_name", ctx.collector().getName())))
             .asGuiItem(event -> new AnvilGUI.Builder()
                 .onClose(state -> open(ctx))
                 .onClick((slot, state) -> {
@@ -119,7 +111,7 @@ public class CollectorMainMenu extends BaseGui {
                         ctx.collector().setName(state.getText());
 
                         collectorService.updateCollector(ctx.collector());
-                        ctx.viewer().sendMessage(messages.get("renameSuccess", Placeholder.unparsed("new_name", state.getText())));
+                        ctx.viewer().sendMessage(configService.parse(configService.getMessages().collector().menu().mainMenu().renameButton().success(), Placeholder.unparsed("new_name", state.getText())));
 
                         return List.of(AnvilGUI.ResponseAction.close());
                     }
@@ -130,19 +122,26 @@ public class CollectorMainMenu extends BaseGui {
                 .open(ctx.viewer()));
     }
 
-    // TODO use keys
     // Upgrade collector button
     private GuiItem getUpgradeButton(CollectorMenuContext ctx) {
-        CollectorSettings settings = configService.getConfig().collector();
-        MessageSettings messages = configService.getConfig().messages();
-
         boolean isMax = ctx.collector().getLevel() >= 2;
-        int cost = settings.upgradeCreditCost();
+        int cost = configService.getConfig().collector().upgrades().upgradeCreditCost();
+
+        TagResolver[] placeholders = {
+                Placeholder.unparsed("range", isMax ? "3x3 Chunks" : "1x1 Chunk"),
+                Placeholder.unparsed("upgrade_cost", String.valueOf(cost))
+        };
+
+        // Note: Ensure to create a copy rather than reference the model, or we'll remove items from the model.
+        List<String> upgradeLore = new ArrayList<>(configService.getMessages().collector().menu().mainMenu().upgradeButton().lore());
+        if (isMax && !upgradeLore.isEmpty()) {
+            upgradeLore.removeLast();
+        }
 
         return ItemBuilder.from(isMax ? Material.NETHER_STAR : Material.EMERALD)
-            .name(messages.get(isMax ? "upgradeButtonTitleMaxed" : "upgradeButtonTitle"))
-            .lore(messages.get("upgradeButtonLore", Placeholder.unparsed("range", isMax ? "3x3 Chunks" : "1x1 Chunk")),
-                    !isMax ? messages.get("upgradeButtonLorePrice", Placeholder.unparsed("upgrade_cost", String.valueOf(cost))) : null)
+            .name(isMax ? configService.getMessages().collector().menu().mainMenu().upgradeButton().titleMax()
+                    : configService.getMessages().collector().menu().mainMenu().upgradeButton().title())
+            .lore(configService.parseList(upgradeLore, placeholders))
             .asGuiItem(event -> {
                 boolean success = collectorService.handleUpgrade(ctx, isMax, cost);
 
@@ -153,27 +152,20 @@ public class CollectorMainMenu extends BaseGui {
             });
     }
 
-    // TODO use keys
     // Collector filter button
     private GuiItem getFilterButton(CollectorMenuContext ctx) {
-        MessageSettings messages = configService.getConfig().messages();
-
         return ItemBuilder.from(Material.HOPPER)
-            .name(messages.get("itemFilterButton"))
-            .lore(messages.get("itemFilterButtonLore",
-                Placeholder.unparsed("filter_mode",
-                    ctx.collector().getFilter().isWhitelist() ? "Whitelist" : "Blacklist")))
+            .name(configService.parse(configService.getMessages().collector().menu().mainMenu().filterButton().title()))
+            .lore(configService.parseList(configService.getMessages().collector().menu().mainMenu().filterButton().lore(),
+                    Placeholder.unparsed("filter_mode", ctx.collector().getFilter().isWhitelist() ? "Whitelist" : "Blacklist")))
             .asGuiItem(event -> menuService.openFilterMenu(ctx));
     }
 
-    // TODO use keys
     // Storage Link Status Button
     private GuiItem getLinkInfoButton(CollectorMenuContext ctx) {
-        MessageSettings messages = configService.getConfig().messages();
         Location linkedChest = ctx.collector().getLinkedChest();
 
-        String chestLocation = linkedChest == null
-                ? "None"
+        String chestLocation = linkedChest == null ? "None"
                 : linkedChest.getBlockX() + ", " + linkedChest.getBlockY() + ", " + linkedChest.getBlockZ();
 
         Inventory linkedChestInventory = ChunkUtils.loadContainerInventory(linkedChest, plugin);
@@ -185,53 +177,44 @@ public class CollectorMainMenu extends BaseGui {
         };
 
         return ItemBuilder.from(Material.CHEST)
-            .name(messages.get("linkedStorageButtonTitle", placeholders))
-            .lore(messages.get("linkedStorageButtonLore1", placeholders),
-                  messages.get("linkedStorageButtonLore2", placeholders))
+            .name(configService.parse(configService.getMessages().collector().menu().mainMenu().storageLinkButton().title(), placeholders))
+            .lore(configService.parseList(configService.getMessages().collector().menu().mainMenu().storageLinkButton().lore(), placeholders))
             .asGuiItem();
     }
 
-    // TODO use keys
     // Visualise Collector Range Button
     private GuiItem getVisualiseButton(CollectorMenuContext ctx) {
-        MessageSettings messages = configService.getConfig().messages();
-
         return ItemBuilder.from(Material.ENDER_EYE)
-            .name(messages.get("visualiseRangeButtonTitle"))
-            .lore(messages.get("visualiseRangeButtonLore"))
+            .name(configService.parse(configService.getMessages().collector().menu().mainMenu().visualiseButton().title()))
+            .lore(configService.parseList(configService.getMessages().collector().menu().mainMenu().visualiseButton().lore()))
             .asGuiItem(event -> {
                 visualService.toggle(ctx.viewer(), new BoundaryVisualisation(ctx.collector()));
                 ctx.viewer().closeInventory();
             });
     }
 
-    // TODO use keys
     // Teleport button
     private GuiItem getTeleportButton(CollectorMenuContext ctx) {
-        MessageSettings messages = configService.getConfig().messages();
-
         return ItemBuilder.from(Material.ENDER_PEARL)
-            .name(messages.get("manageCollectorTeleportName"))
-            .lore(messages.get("manageCollectorTeleportLore"))
+            .name(configService.parse(configService.getMessages().collector().menu().mainMenu().teleportButton().title()))
+            .lore(configService.parseList(configService.getMessages().collector().menu().mainMenu().teleportButton().lore()))
             .asGuiItem(event -> {
                 ctx.viewer().teleport(ctx.collector().getLocation());
                 ctx.viewer().closeInventory();
             });
     }
 
-    // TODO use keys
+    // TODO move into feature/linker (to do when add filter hopper)
     // Linker Tool Retrieval Button
     private GuiItem getLinkerButton(CollectorMenuContext ctx) {
-        MessageSettings messages = configService.getConfig().messages();
-
         return ItemBuilder.from(Material.WOODEN_HOE)
-            .name(messages.get("linkerToolButtonTitle"))
-            .lore(messages.get("linkerToolButtonLore"))
+            .name(configService.getMessages().linking().toolButton().title())
+            .lore(configService.getMessages().linking().toolButton().lore())
             .glow(true)
             .flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_DESTROYS)
             .asGuiItem(event -> {
-                if (!configService.getConfig().collector().allowLinkRetrieval()) {
-                    ctx.viewer().sendMessage(messages.get("linkerRetrievalDisabled"));
+                if (!configService.getConfig().linking().limits().allowLinkerRetrieval()) {
+                    ctx.viewer().sendMessage(configService.getMessages().linking().toolButton().disabled());
                     return;
                 }
 
@@ -240,19 +223,17 @@ public class CollectorMainMenu extends BaseGui {
                 // Add to inventory and handle leftovers
                 HashMap<Integer, ItemStack> leftovers = ctx.viewer().getInventory().addItem(linkerTool);
                 if (!leftovers.isEmpty()) {
-                    ctx.viewer().sendMessage(messages.get("linkerRetrievalFailedFullInventory"));
+                    ctx.viewer().sendMessage(configService.getMessages().linking().toolButton().retrievalFailedFullInv());
                     return;
                 }
 
-                ctx.viewer().sendMessage(messages.get("linkerRetrieved"));
+                ctx.viewer().sendMessage(configService.getMessages().linking().toolButton().retrieved());
                 ctx.viewer().playSound(ctx.viewer().getLocation(), Sound.ENTITY_ITEM_PICKUP, 1.0f, 1.0f);
             });
     }
 
-    // TODO use keys
     // Collector stats button
     private GuiItem getStatsButton(CollectorMenuContext ctx) {
-        MessageSettings messages = configService.getConfig().messages();
         String ownerName = Bukkit.createProfile(ctx.collector().getOwner()).getName();
 
         TagResolver[] placeholders = {
@@ -262,20 +243,15 @@ public class CollectorMainMenu extends BaseGui {
         };
 
         return ItemBuilder.from(Material.GRINDSTONE)
-            .name(messages.get("collectorStatusButtonTitle"))
-            .lore(messages.get("collectorStatusButtonLore1", placeholders),
-                  messages.get("collectorStatusButtonLore2", placeholders),
-                  messages.get("collectorStatusButtonLore3", placeholders))
+            .name(configService.parse(configService.getMessages().collector().menu().mainMenu().statusButton().title(), placeholders))
+            .lore(configService.parseList(configService.getMessages().collector().menu().mainMenu().statusButton().lore(), placeholders))
             .asGuiItem();
     }
 
-    // TODO use keys
     // Refresh menu button
     private GuiItem getRefreshButton(CollectorMenuContext ctx) {
-        MessageSettings messages = configService.getConfig().messages();
-
         return ItemBuilder.from(Material.CLOCK)
-                .name(messages.get("refreshButtonTitle"))
+                .name(configService.parse(configService.getMessages().collector().menu().shared().refreshButton().title()))
                 .asGuiItem(event -> open(ctx));
     }
 

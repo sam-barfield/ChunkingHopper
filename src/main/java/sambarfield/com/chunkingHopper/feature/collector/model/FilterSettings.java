@@ -34,7 +34,7 @@ public class FilterSettings {
         if (filterItem.getType() != inputItem.getType())
             return false;
 
-        // If both the filter and input don't have any meta-data then they are likely
+        // If both the filter and input don't have any meta-data, then they are likely
         // simple items like stone
         if (!filterItem.hasItemMeta() && !inputItem.hasItemMeta())
             return true;

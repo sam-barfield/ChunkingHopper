@@ -9,7 +9,6 @@ import org.bukkit.entity.Player;
 import sambarfield.com.chunkingHopper.core.model.AccessResult;
 import sambarfield.com.chunkingHopper.feature.collector.model.Collector;
 import sambarfield.com.chunkingHopper.infra.config.ConfigurationService;
-import sambarfield.com.chunkingHopper.infra.config.model.MessageSettings;
 import sambarfield.com.chunkingHopper.infra.hooks.HookManager;
 
 import java.util.Map;
@@ -29,7 +28,7 @@ public class LinkerService {
 
     public void startLinking(Player player, Collector collector) {
         linkingSessions.put(player.getUniqueId(), collector);
-        player.sendMessage(configService.getConfig().messages().get("linkerToCollector")); //TODO use key
+        player.sendMessage(configService.getMessages().linking().connecting().collectorSelected());
     }
 
     public Collector getLinkingSession(Player player) {
@@ -37,8 +36,6 @@ public class LinkerService {
     }
 
     public boolean validateLink(Player player, Location storageLoc) {
-        MessageSettings messages = configService.getConfig().messages();
-
         Collector collector = getLinkingSession(player);
         if (collector == null)
             return false;
@@ -61,9 +58,9 @@ public class LinkerService {
 
         // Check distance from collector
         int distance = (int) collectorLoc.distance(storageLoc);
-        int maxDist = configService.getConfig().collector().maxStorageLinkDistance();
+        int maxDist = configService.getConfig().linking().limits().maxStorageLinkDistance();
         if (distance > maxDist) {
-            player.sendMessage(messages.get("linkInvalidDistance", //TODO use key
+            player.sendMessage(configService.parse(configService.getMessages().linking().connecting().invalidDistance(),
                     Placeholder.unparsed("distance", String.valueOf(distance)),
                     Placeholder.unparsed("max_distance", String.valueOf(maxDist))));
             return false;

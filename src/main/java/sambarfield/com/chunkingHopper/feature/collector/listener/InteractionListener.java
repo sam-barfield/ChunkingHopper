@@ -15,7 +15,6 @@ import sambarfield.com.chunkingHopper.feature.collector.item.CollectorItem;
 import sambarfield.com.chunkingHopper.feature.collector.model.Collector;
 import sambarfield.com.chunkingHopper.feature.collector.service.CollectorService;
 import sambarfield.com.chunkingHopper.infra.config.ConfigurationService;
-import sambarfield.com.chunkingHopper.infra.config.model.MessageSettings;
 
 import java.util.UUID;
 
@@ -54,11 +53,10 @@ public class InteractionListener implements Listener {
 
             event.setCancelled(true);
 
-            MessageSettings messages = configService.getConfig().messages();
             Collector collector = collectorService.getIndex().getById(id);
 
             if (collector == null) {
-                player.sendMessage(messages.get("collectorDataMissing")); // TODO use key
+                player.sendMessage(configService.getMessages().collector().dataMissing());
                 return;
             }
 

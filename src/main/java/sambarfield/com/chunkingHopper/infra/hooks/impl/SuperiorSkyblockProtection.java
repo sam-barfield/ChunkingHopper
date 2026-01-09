@@ -33,7 +33,11 @@ public class SuperiorSkyblockProtection implements ProtectionHook, Listener {
         String privilegeName = "chunkinghopper_access";
         if (accessPrivilege == null) {
 
-            IslandPrivilege privilege = IslandPrivilege.getByName(privilegeName);
+            IslandPrivilege privilege = null;
+
+            try {
+                privilege = IslandPrivilege.getByName(privilegeName);
+            } catch(NullPointerException ignored) {}
 
             if (privilege != null) {
                 this.accessPrivilege = privilege;
