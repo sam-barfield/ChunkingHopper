@@ -4,6 +4,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.server.PluginEnableEvent;
 import org.bukkit.plugin.PluginManager;
+import sambarfield.com.chunkingHopper.api.provider.EconomyHook;
 import sambarfield.com.chunkingHopper.api.provider.ProtectionHook;
 import sambarfield.com.chunkingHopper.api.provider.StackHook;
 import sambarfield.com.chunkingHopper.core.ChunkingHopper;
@@ -14,6 +15,7 @@ public class HookManager implements Listener {
     private final ChunkingHopper plugin;
     private final CompositeProtectionHook compositeProtectionHook;
     private volatile StackHook stackHook;
+    private volatile EconomyHook economyHook;
 
     public HookManager(ChunkingHopper plugin) {
         this.plugin = plugin;
@@ -45,6 +47,7 @@ public class HookManager implements Listener {
 
         if (pm.isPluginEnabled("SuperiorSkyblock2")) registerHookByName("SuperiorSkyblock2");
         if (pm.isPluginEnabled("RoseStacker")) registerHookByName("RoseStacker");
+        if (pm.isPluginEnabled("PlayerPoints")) registerHookByName("PlayerPoints");
     }
 
     private void registerHookByName(String name) {
@@ -63,28 +66,24 @@ public class HookManager implements Listener {
                     plugin.getLogger().info("Hooked: RoseStacker");
                 }
             }
+            case "PlayerPoints" -> {
+                if (!(economyHook instanceof PlayerPointsHook)) {
+                    this.economyHook = new PlayerPointsHook();
+                    plugin.getLogger().info("Hooked: PlayerPoints");
+                }
+            }
         }
     }
 
-//  TODO  /**
-//     * Register a custom protection hook to be checked by the composite protection
-//     * system.
-//     * External plugins can use this to add their own access control logic.
-//     *
-//     * @param hook The ProtectionHook implementation to register
-//     */
-//    public void registerProtectionHook(ProtectionHook hook) {
-//        compositeProtectionHook.addHook(hook);
-//    }
-//    /**
-//     * Replace the current stack hook with a custom implementation.
-//     * External plugins can use this to provide their own item stacking logic.
-//     *
-//     * @param hook The StackHook implementation to use
-//     */
-//    public void setStackHook(StackHook hook) {
-//        this.stackHook = hook;
-//    }
+    /**
+     * Register a custom protection hook.
+     * Plugins can use this to add their own access control logic.
+     *
+     * @param hook The ProtectionHook implementation to register
+     */
+    public void registerProtectionHook(ProtectionHook hook) {
+        compositeProtectionHook.addHook(hook);
+    }
 
     public ProtectionHook getProtectionHook() {
         return compositeProtectionHook;
@@ -92,5 +91,9 @@ public class HookManager implements Listener {
 
     public StackHook getStackHook() {
         return stackHook;
+    }
+
+    public EconomyHook getEconomyHook() {
+        return economyHook;
     }
 }

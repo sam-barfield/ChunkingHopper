@@ -64,7 +64,7 @@ public record MessageModel(
     ) {}
 
     @ConfigSerializable
-    public record CollectorUpgradeMessages(Component unavailablePp, Component unavailableConfig, Component notEnoughCredits, String success) {}
+    public record CollectorUpgradeMessages(Component unavailable, Component unavailableConfig, String success) {}
 
     @ConfigSerializable
     public record CollectorLimitMessages(Component maxCollectorsChunk, Component maxCollectorsPlayer) {}

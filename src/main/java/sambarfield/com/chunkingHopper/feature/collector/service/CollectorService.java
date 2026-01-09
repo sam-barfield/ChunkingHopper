@@ -10,7 +10,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitTask;
 import sambarfield.com.chunkingHopper.core.ChunkingHopper;
 import sambarfield.com.chunkingHopper.core.constant.Permissions;
-import sambarfield.com.chunkingHopper.core.model.AccessResult;
+import sambarfield.com.chunkingHopper.core.model.Result;
 import sambarfield.com.chunkingHopper.feature.collector.item.CollectorItem;
 import sambarfield.com.chunkingHopper.feature.collector.gui.CollectorMenuContext;
 import sambarfield.com.chunkingHopper.feature.collector.model.Collector;
@@ -61,30 +61,30 @@ public class CollectorService {
         }
     }
 
-    public AccessResult canAccess(Player player, Collector collector) {
+    public Result canAccess(Player player, Collector collector) {
         // If the player is an admin - allow access
         if (Permissions.MANAGER_OTHERS.has(player)) {
-            return AccessResult.allow();
+            return Result.allow();
         }
 
         // Don't allow if a protection hook denies access
-        AccessResult protection = hookManager.getProtectionHook().canAccess(player, collector.getLocation());
+        Result protection = hookManager.getProtectionHook().canAccess(player, collector.getLocation());
         if (!protection.allowed()) {
             return protection;
         }
 
         // If the player owns the collector - allow access
         if (collector.getOwner().equals(player.getUniqueId())) {
-            return AccessResult.allow();
+            return Result.allow();
         }
 
         // If the protection hook is specific (handles object level privileges like access rather than build/destroy),
         // then we can assume permission is granted.
         if (hookManager.getProtectionHook().isSpecificAt(collector.getLocation())) {
-            return AccessResult.allow();
+            return Result.allow();
         }
 
-        return AccessResult.denied(configService.getMessages().collector().invalidOwner());
+        return Result.denied(configService.getMessages().collector().invalidOwner());
     }
 
     public CollectorIndex getIndex() {
@@ -123,8 +123,8 @@ public class CollectorService {
     public boolean handleUpgrade(CollectorMenuContext ctx, boolean isMax, int cost) {
         if (isMax) return false;
 
-        if (!Bukkit.getPluginManager().isPluginEnabled("PlayerPoints")) {
-            ctx.viewer().sendMessage(configService.getMessages().collector().upgrade().unavailablePp());
+        if (hookManager.getEconomyHook() == null) {
+            ctx.viewer().sendMessage(configService.getMessages().collector().upgrade().unavailable());
             return false;
         }
 
@@ -133,9 +133,9 @@ public class CollectorService {
             return false;
         }
 
-        boolean success = PlayerPoints.getInstance().getAPI().take(ctx.viewer().getUniqueId(), cost);
-        if (!success) {
-            ctx.viewer().sendMessage(configService.getMessages().collector().upgrade().notEnoughCredits());
+        Result result = hookManager.getEconomyHook().take(ctx.viewer(), cost);
+        if (!result.allowed()) {
+            ctx.viewer().sendMessage(result.reason());
             return false;
         }
 

@@ -8,7 +8,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
-import sambarfield.com.chunkingHopper.core.model.AccessResult;
+import sambarfield.com.chunkingHopper.core.model.Result;
 import sambarfield.com.chunkingHopper.feature.collector.gui.CollectorMenuContext;
 import sambarfield.com.chunkingHopper.feature.collector.gui.CollectorMenuService;
 import sambarfield.com.chunkingHopper.feature.collector.item.CollectorItem;
@@ -60,9 +60,9 @@ public class InteractionListener implements Listener {
                 return;
             }
 
-            AccessResult accessResult = collectorService.canAccess(player, collector);
-            if (!accessResult.allowed()) {
-                player.sendMessage(accessResult.reason());
+            Result result = collectorService.canAccess(player, collector);
+            if (!result.allowed()) {
+                player.sendMessage(result.reason());
             } else {
                 menuService.openMainMenu(CollectorMenuContext.start(player, collector));
             }

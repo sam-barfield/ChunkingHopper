@@ -34,9 +34,8 @@ collector:
   invalid-owner: "<red>You do not own this collector."
   data-missing: "<red>Error: Collector data not found in database."
   upgrade:
-    unavailable-pp: "<red>PlayerPoints is not installed. Upgrades are disabled."
+    unavailable: "<red>No supported economy plugin found."
     unavailable-config: "<red>Upgrades are disabled in the config."
-    not-enough-credits: "<red>Not enough credits."
     success: "<gray>Upgraded collector to <green>Level 2</green>. Range increased to <aqua><range></aqua>."
   limit:
     max-collectors-chunk: "<red>You can have no more collectors in this chunk."

@@ -22,8 +22,6 @@ import sambarfield.com.chunkingHopper.infra.database.DatabaseConnection;
 import sambarfield.com.chunkingHopper.infra.gui.NavigationService;
 import sambarfield.com.chunkingHopper.infra.hooks.HookManager;
 
-// TODO check if playerpoints is worth extracting out into hooks
-
 // Handles startup and dependency injection
 public class Bootstrap {
 

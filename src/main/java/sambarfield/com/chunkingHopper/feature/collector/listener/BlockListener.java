@@ -8,7 +8,7 @@ import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.inventory.ItemStack;
 import sambarfield.com.chunkingHopper.core.constant.Permissions;
-import sambarfield.com.chunkingHopper.core.model.AccessResult;
+import sambarfield.com.chunkingHopper.core.model.Result;
 import sambarfield.com.chunkingHopper.feature.collector.item.CollectorItem;
 import sambarfield.com.chunkingHopper.feature.collector.model.ChunkKey;
 import sambarfield.com.chunkingHopper.feature.collector.model.Collector;
@@ -85,10 +85,10 @@ public class BlockListener implements Listener {
             return;
 
         // Verify the player can break this collector
-        AccessResult accessResult = collectorService.canAccess(event.getPlayer(), collector);
-        if (!accessResult.allowed()) {
+        Result result = collectorService.canAccess(event.getPlayer(), collector);
+        if (!result.allowed()) {
             event.setCancelled(true);
-            event.getPlayer().sendMessage(accessResult.reason());
+            event.getPlayer().sendMessage(result.reason());
             return;
         }
 

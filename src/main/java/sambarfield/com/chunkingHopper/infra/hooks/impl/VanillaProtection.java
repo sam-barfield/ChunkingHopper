@@ -5,23 +5,23 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import sambarfield.com.chunkingHopper.api.provider.ProtectionHook;
-import sambarfield.com.chunkingHopper.core.model.AccessResult;
+import sambarfield.com.chunkingHopper.core.model.Result;
 
 public class VanillaProtection implements ProtectionHook {
 
     @Override
-    public AccessResult canAccess(Player player, Location location) {
+    public Result canAccess(Player player, Location location) {
         // In vanilla, there are no claims, so you can generally access everything.
         // You could add spawn protection checks here if you wanted.
-        return AccessResult.allow();
+        return Result.allow();
     }
 
     @Override
-    public AccessResult isSameRegion(Location locA, Location locB) {
+    public Result isSameRegion(Location locA, Location locB) {
         if (locA.getWorld().equals(locB.getWorld()))
-            return AccessResult.allow();
+            return Result.allow();
 
-        return AccessResult.denied(Component.text("Cannot link across worlds.").color(NamedTextColor.RED));
+        return Result.denied(Component.text("Cannot link across worlds.").color(NamedTextColor.RED));
     }
 
     @Override

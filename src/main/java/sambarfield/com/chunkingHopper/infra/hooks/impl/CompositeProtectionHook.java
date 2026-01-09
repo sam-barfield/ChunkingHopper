@@ -4,7 +4,7 @@ import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import sambarfield.com.chunkingHopper.api.provider.ProtectionHook;
 import sambarfield.com.chunkingHopper.core.ChunkingHopper;
-import sambarfield.com.chunkingHopper.core.model.AccessResult;
+import sambarfield.com.chunkingHopper.core.model.Result;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -35,15 +35,15 @@ public class CompositeProtectionHook implements ProtectionHook {
     }
 
     @Override
-    public AccessResult canAccess(Player player, Location location) {
+    public Result canAccess(Player player, Location location) {
         for (ProtectionHook hook : hooks) {
-            AccessResult result = hook.canAccess(player, location);
+            Result result = hook.canAccess(player, location);
             if (!result.allowed()) {
                 return result;
             }
         }
 
-        return AccessResult.allow();
+        return Result.allow();
     }
 
     @Override
@@ -61,15 +61,15 @@ public class CompositeProtectionHook implements ProtectionHook {
     }
 
     @Override
-    public AccessResult isSameRegion(Location locA, Location locB) {
+    public Result isSameRegion(Location locA, Location locB) {
         for (ProtectionHook hook : hooks) {
-            AccessResult result = hook.isSameRegion(locA, locB);
+            Result result = hook.isSameRegion(locA, locB);
             if (!result.allowed()) {
                 return result;
             }
         }
 
-        return AccessResult.allow();
+        return Result.allow();
     }
 
     @Override

@@ -6,7 +6,7 @@ import org.bukkit.Material;
 import org.bukkit.Tag;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
-import sambarfield.com.chunkingHopper.core.model.AccessResult;
+import sambarfield.com.chunkingHopper.core.model.Result;
 import sambarfield.com.chunkingHopper.feature.collector.model.Collector;
 import sambarfield.com.chunkingHopper.infra.config.ConfigurationService;
 import sambarfield.com.chunkingHopper.infra.hooks.HookManager;
@@ -43,16 +43,16 @@ public class LinkerService {
         Location collectorLoc = collector.getLocation();
 
         // Check if both locations are in the same region
-        AccessResult regionResult = hookManager.getProtectionHook().isSameRegion(collectorLoc, storageLoc);
+        Result regionResult = hookManager.getProtectionHook().isSameRegion(collectorLoc, storageLoc);
         if (!regionResult.allowed()) {
             player.sendMessage(regionResult.reason());
             return false;
         }
 
         // Also check if the player has access to the storage location
-        AccessResult accessResult = hookManager.getProtectionHook().canAccess(player, storageLoc);
-        if (!accessResult.allowed()) {
-            player.sendMessage(accessResult.reason());
+        Result result = hookManager.getProtectionHook().canAccess(player, storageLoc);
+        if (!result.allowed()) {
+            player.sendMessage(result.reason());
             return false;
         }
 

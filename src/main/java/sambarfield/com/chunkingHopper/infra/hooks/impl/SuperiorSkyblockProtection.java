@@ -12,20 +12,14 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import sambarfield.com.chunkingHopper.api.provider.ProtectionHook;
 import sambarfield.com.chunkingHopper.core.ChunkingHopper;
-import sambarfield.com.chunkingHopper.core.model.AccessResult;
+import sambarfield.com.chunkingHopper.core.model.Result;
 
-public class SuperiorSkyblockProtection implements ProtectionHook, Listener {
+public class SuperiorSkyblockProtection implements ProtectionHook {
 
     private IslandPrivilege accessPrivilege;
 
     @Override
     public void initialize(ChunkingHopper plugin) {
-        registerPrivilege();
-        plugin.getServer().getPluginManager().registerEvents(this, plugin);
-    }
-
-    @EventHandler
-    public void onPluginInit(PluginInitializeEvent e) {
         registerPrivilege();
     }
 
@@ -49,15 +43,15 @@ public class SuperiorSkyblockProtection implements ProtectionHook, Listener {
     }
 
     // Check if a player has permission to access collectors for an island
-    public AccessResult canAccess(Player player, Location location) {
+    public Result canAccess(Player player, Location location) {
         Island island = SuperiorSkyblockAPI.getIslandAt(location);
-        if (island == null) return AccessResult.allow();
+        if (island == null) return Result.allow();
 
         if (island.hasPermission(player, accessPrivilege)) {
-            return AccessResult.allow();
+            return Result.allow();
         }
 
-        return AccessResult.denied(Component.text("You do not have permission on this island.").color(NamedTextColor.RED));
+        return Result.denied(Component.text("You do not have permission on this island.").color(NamedTextColor.RED));
     }
 
     @Override
@@ -66,22 +60,22 @@ public class SuperiorSkyblockProtection implements ProtectionHook, Listener {
     }
 
     @Override
-    public AccessResult isSameRegion(Location locA, Location locB) {
+    public Result isSameRegion(Location locA, Location locB) {
         Island islandA = SuperiorSkyblockAPI.getIslandAt(locA);
         Island islandB = SuperiorSkyblockAPI.getIslandAt(locB);
 
         // Even neither location is islands then no problem from Skyblock
         if (islandA == null && islandB == null)
-            return AccessResult.allow();
+            return Result.allow();
 
         // If one of them is, then they must be different regions
         if (islandA == null || islandB == null)
-            return AccessResult.denied(Component.text("Cannot link outside an island.").color(NamedTextColor.RED));
+            return Result.denied(Component.text("Cannot link outside an island.").color(NamedTextColor.RED));
 
         if (islandA.equals(islandB))
-            return AccessResult.allow();
+            return Result.allow();
 
-        return AccessResult.denied(Component.text("Cannot link across islands.").color(NamedTextColor.RED));
+        return Result.denied(Component.text("Cannot link across islands.").color(NamedTextColor.RED));
     }
 
     @Override

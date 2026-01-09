@@ -10,7 +10,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
-import sambarfield.com.chunkingHopper.core.model.AccessResult;
+import sambarfield.com.chunkingHopper.core.model.Result;
 import sambarfield.com.chunkingHopper.feature.collector.item.CollectorItem;
 import sambarfield.com.chunkingHopper.feature.collector.model.Collector;
 import sambarfield.com.chunkingHopper.feature.collector.service.CollectorService;
@@ -68,9 +68,9 @@ public class LinkingListener implements Listener {
 
         // Start linking with a collector
         if (clickedCollector != null) {
-            AccessResult accessResult = collectorService.canAccess(player, clickedCollector);
-            if (!accessResult.allowed()) {
-                player.sendMessage(accessResult.reason());
+            Result result = collectorService.canAccess(player, clickedCollector);
+            if (!result.allowed()) {
+                player.sendMessage(result.reason());
                 return;
             }
 
