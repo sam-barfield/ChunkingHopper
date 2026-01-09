@@ -1,7 +1,6 @@
 package sambarfield.com.chunkingHopper.feature.collector.service;
 
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
-import org.black_ixx.playerpoints.PlayerPoints;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
