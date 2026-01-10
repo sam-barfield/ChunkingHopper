@@ -11,6 +11,7 @@ import sambarfield.com.chunkingHopper.feature.collector.item.CollectorItem;
 import sambarfield.com.chunkingHopper.feature.linking.item.LinkerItem;
 import sambarfield.com.chunkingHopper.infra.config.ConfigurationService;
 
+import java.util.List;
 import java.util.function.Supplier;
 
 public class MainCommand {
@@ -25,6 +26,6 @@ public class MainCommand {
                 .build();
 
         plugin.getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS,
-                commands -> commands.registrar().register(buildCommand, "Chunking Hopper Main Command"));
+                commands -> commands.registrar().register(buildCommand, "Chunking Hopper Main Command", List.of("chh")));
     }
 }

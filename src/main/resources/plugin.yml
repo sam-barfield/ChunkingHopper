@@ -7,7 +7,25 @@ description: Chunk item collection.
 softDepend: [ PlayerPoints, RoseStacker, SuperiorSkyblock2 ]
 loadbefore: [SuperiorSkyblock2]
 
-commands:
-  chunkinghopper:
-    description: ChunkingHopper command.
-    permission: chunkinghopper.manage
+permissions:
+  chunkinghopper.manage:
+    description: Allows a player to manage collectors they own.
+    default: true
+  chunkinghopper.manage_others:
+    description: Allows a player to manage collectors of other players.
+    default: op
+  chunkinghopper.give:
+    description: Allows using the give command.
+    default: op
+  chunkinghopper.reload:
+    description: Allows reloading the plugin.
+    default: op
+  chunkinghopper.teleport:
+    description: Allows teleporting to owned collectors.
+    default: op
+  chunkinghopper.max_collectors.unlimited:
+    description: Allows owning unlimited amount of collectors.
+    default: op
+  chunkinghopper.max_collectors.*:
+    description: Allows owning a specific amount of collectors.
+    default: false
