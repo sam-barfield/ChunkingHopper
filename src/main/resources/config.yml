@@ -6,6 +6,7 @@ database:
   password: "hopper"
 
 collector:
+  break-on-explosion: true
   upgrades:
     allow-upgrades: true
     upgrade-credit-cost: 50000

@@ -1,11 +1,15 @@
 package sambarfield.com.chunkingHopper.feature.collector.listener;
 
+import org.bukkit.Material;
+import org.bukkit.block.Block;
 import org.bukkit.block.TileState;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockExplodeEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.inventory.ItemStack;
 import sambarfield.com.chunkingHopper.core.constant.Permissions;
 import sambarfield.com.chunkingHopper.core.model.Result;
@@ -15,6 +19,8 @@ import sambarfield.com.chunkingHopper.feature.collector.model.Collector;
 import sambarfield.com.chunkingHopper.feature.collector.service.CollectorService;
 import sambarfield.com.chunkingHopper.infra.config.ConfigurationService;
 
+import java.util.Iterator;
+import java.util.List;
 import java.util.UUID;
 
 public class BlockListener implements Listener {
@@ -31,7 +37,7 @@ public class BlockListener implements Listener {
     }
 
     // It shouldn't be necessary to check permissions here, since the event would've been cancelled.
-    @EventHandler(priority = EventPriority.LOW)
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlace(BlockPlaceEvent event) {
         ItemStack itemUsed = event.getItemInHand();
         if (!collectorItemFactory.isInstance(itemUsed))
@@ -70,7 +76,7 @@ public class BlockListener implements Listener {
         }
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBreak(BlockBreakEvent event) {
         if (!(event.getBlock().getState() instanceof TileState state))
             return;
@@ -101,5 +107,48 @@ public class BlockListener implements Listener {
         // Drop a collector, not vanilla hopper
         event.setDropItems(false);
         event.getBlock().getWorld().dropItemNaturally(event.getBlock().getLocation(), collectorItemFactory.create(currentLevel));
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onEntityExplode(EntityExplodeEvent event) {
+        handleExplosion(event.blockList());
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onBlockExplode(BlockExplodeEvent event) {
+        handleExplosion(event.blockList());
+    }
+
+    private void handleExplosion(List<Block> blocks) {
+        Iterator<Block> it = blocks.iterator();
+
+        while (it.hasNext()) {
+            Block block = it.next();
+
+            if (!(block.getState() instanceof TileState state))
+                continue;
+
+            UUID id = collectorItemFactory.getCollectorUuidFromState(state);
+            if (id == null)
+                continue;
+
+            Collector collector = collectorService.getIndex().getById(id);
+            if (collector == null)
+                continue;
+
+            if (configService.getConfig().collector().breakOnExplosion()) {
+                // If break on explosions is enabled, drop the collector naturally
+                ItemStack item = collectorItemFactory.create(collector.getLevel());
+                block.getWorld().dropItemNaturally(block.getLocation(), item);
+
+                collectorService.deleteCollector(collector);
+                block.setType(Material.AIR);
+                it.remove();
+
+            } else {
+                // Otherwise leave the collector be
+                it.remove();
+            }
+        }
     }
 }

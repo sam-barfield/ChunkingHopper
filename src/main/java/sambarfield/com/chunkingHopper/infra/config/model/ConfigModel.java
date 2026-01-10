@@ -14,6 +14,7 @@ public record ConfigModel(
 
     @ConfigSerializable
     public record CollectorSettings(
+            boolean breakOnExplosion,
             UpgradeSettings upgrades,
             ScannerSettings scanner,
             LimitSettings limits
