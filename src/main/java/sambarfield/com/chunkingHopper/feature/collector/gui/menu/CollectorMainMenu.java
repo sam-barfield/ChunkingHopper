@@ -220,6 +220,12 @@ public class CollectorMainMenu extends BaseGui {
 
                 ItemStack linkerTool = linkerItem.create();
 
+                // Don't give one if they already have one
+                if (linkerItem.hasLinker(ctx.viewer())) {
+                    ctx.viewer().sendMessage(configService.getMessages().linking().toolButton().retrievalFailedDuplicate());
+                    return;
+                }
+
                 // Add to inventory and handle leftovers
                 HashMap<Integer, ItemStack> leftovers = ctx.viewer().getInventory().addItem(linkerTool);
                 if (!leftovers.isEmpty()) {

@@ -95,5 +95,4 @@ public class LinkerService {
                 t == Material.DROPPER ||
                 Tag.SHULKER_BOXES.isTagged(t);
     }
-
 }

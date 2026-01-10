@@ -4,7 +4,6 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.jspecify.annotations.NonNull;
-import org.spongepowered.configurate.CommentedConfigurationNode;
 import org.spongepowered.configurate.ConfigurateException;
 import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.serialize.SerializationException;
@@ -16,10 +15,13 @@ import sambarfield.com.chunkingHopper.core.ChunkingHopper;
 import sambarfield.com.chunkingHopper.infra.config.model.ConfigModel;
 import sambarfield.com.chunkingHopper.infra.config.model.MessageModel;
 
+import java.io.BufferedReader;
 import java.io.File;
+import java.io.InputStreamReader;
 import java.lang.reflect.Type;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 public class ConfigurationService {
@@ -43,22 +45,30 @@ public class ConfigurationService {
     private <T> T load(Class<T> clazz, String fileName) {
         File file = new File(plugin.getDataFolder(), fileName);
 
+        // Create a config file if it doesn't exist
         if (!file.exists()) {
             plugin.saveResource(fileName, false);
         }
 
-        YamlConfigurationLoader loader = createLoader(file.toPath());
+        YamlConfigurationLoader userLoader = createUserLoader(file.toPath());
+        YamlConfigurationLoader defaultLoader = createDefaultLoader(fileName);
+
         try {
-            CommentedConfigurationNode root = loader.load();
-            T model = root.get(clazz);
+            // Load the config file on the server
+            ConfigurationNode userNode = userLoader.load();
+            // Load the default file from the plugin
+            ConfigurationNode defaultNode = defaultLoader.load();
+
+            // Add in missing fields if there are any by merging
+            userNode.mergeFrom(defaultNode);
+
+            T model = userNode.get(clazz);
 
             if (model == null) {
                 throw new ConfigurateException("Configuration file " + file.getName() + " null after loading!");
             }
 
-            // Add any new keys to users config
-            root.set(clazz, model);
-            loader.save(root);
+            userLoader.save(userNode);
 
             return model;
         } catch (ConfigurateException e) {
@@ -86,7 +96,7 @@ public class ConfigurationService {
         }
     };
 
-    private YamlConfigurationLoader createLoader(Path filePath) {
+    private YamlConfigurationLoader createUserLoader(Path filePath) {
         return YamlConfigurationLoader.builder()
                 .path(filePath)
                 .nodeStyle(NodeStyle.BLOCK)
@@ -96,6 +106,20 @@ public class ConfigurationService {
                 ))
                 .build();
     }
+
+    private YamlConfigurationLoader createDefaultLoader(String file) {
+        return YamlConfigurationLoader.builder()
+                .source(() -> new BufferedReader(new InputStreamReader(
+                        Objects.requireNonNull(plugin.getResource(file)))
+                ))
+                .nodeStyle(NodeStyle.BLOCK)
+                .indent(2)
+                .defaultOptions(opts -> opts.serializers(build ->
+                        build.register(Component.class, componentSerializer)
+                ))
+                .build();
+    }
+
 
     public ConfigModel getConfig() { return config; }
 

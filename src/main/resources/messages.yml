@@ -28,6 +28,7 @@ linking:
     disabled: "<red>Linker tool retrieval is disabled in config."
     retrieved: "<gray>You received a <aqua>Linking Tool</aqua>."
     retrieval-failed-full-inv: "<red>Your inventory is full, make some room!"
+    retrieval-failed-duplicate: "<red>You already have a Linking Tool!"
 
 collector:
   item-name: "<italic:false><dark_gray>Chunk Collector (Level <level>)"

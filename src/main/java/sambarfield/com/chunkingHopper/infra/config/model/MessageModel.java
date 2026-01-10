@@ -50,7 +50,8 @@ public record MessageModel(
             List<Component> lore,
             Component disabled,
             Component retrieved,
-            Component retrievalFailedFullInv
+            Component retrievalFailedFullInv,
+            Component retrievalFailedDuplicate
     ) {}
 
     @ConfigSerializable

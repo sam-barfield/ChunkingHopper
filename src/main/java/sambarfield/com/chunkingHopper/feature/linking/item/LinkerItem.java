@@ -3,6 +3,7 @@ package sambarfield.com.chunkingHopper.feature.linking.item;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.enchantments.Enchantment;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -51,5 +52,16 @@ public class LinkerItem {
     public boolean isInstance(ItemStack item) {
         return item != null && item.hasItemMeta() &&
                 item.getItemMeta().getPersistentDataContainer().has(linkerKey, PersistentDataType.BYTE);
+    }
+
+    public boolean hasLinker(Player player) {
+        for (ItemStack item : player.getInventory().getContents()) {
+            if (item == null || item.getType() == Material.AIR) continue;
+
+            if (this.isInstance(item)) {
+                return true;
+            }
+        }
+        return false;
     }
 }
