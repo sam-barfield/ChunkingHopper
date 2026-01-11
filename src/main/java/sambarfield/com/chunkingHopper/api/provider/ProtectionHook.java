@@ -14,9 +14,6 @@ public interface ProtectionHook {
 
     Result canAccess(Player player, Location location);
 
-    //
-    boolean isValidLocation(Location location);
-
     // Collector can only link to a storage medium in the same region. In vanilla, this checks the two locations are in the same world.
     // For Skyblock, this checks if the two locations are on the same island.
     default Result isSameRegion(Location locA, Location locB) {

@@ -38,7 +38,7 @@ public class LinkingListener implements Listener {
         this.linkerItem = linkerItem;
     }
 
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    @EventHandler(priority = EventPriority.HIGHEST)
     public void onInteract(PlayerInteractEvent event) {
         if (event.getHand() != EquipmentSlot.HAND)
             return;

@@ -15,7 +15,7 @@ public class ChunkUtils {
         private final Chunk chunk;
         private final JavaPlugin plugin;
         private boolean manuallyLoaded = false;
-        private boolean loaded = false;
+        private final boolean loaded;
 
         public ChunkTicket(Location location, JavaPlugin plugin) {
             this.chunk = location.getChunk();

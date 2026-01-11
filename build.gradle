@@ -22,6 +22,7 @@ repositories {
     }
     maven { url 'https://repo.bg-software.com/repository/api/' }
     maven { url 'https://jitpack.io' }
+    maven { url "https://maven.enginehub.org/repo/" }
 }
 
 dependencies {
@@ -33,6 +34,7 @@ dependencies {
     implementation 'net.wesjd:anvilgui:1.10.11-SNAPSHOT'
     compileOnly 'com.bgsoftware:SuperiorSkyblockAPI:2025.2.1'
     implementation 'org.spongepowered:configurate-yaml:4.2.0'
+    compileOnly 'com.sk89q.worldguard:worldguard-bukkit:7.0.9'
 }
 
 tasks {

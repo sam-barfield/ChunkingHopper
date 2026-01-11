@@ -23,10 +23,4 @@ public class VanillaProtection implements ProtectionHook {
 
         return Result.denied(Component.text("Cannot link across worlds.").color(NamedTextColor.RED));
     }
-
-    @Override
-    public boolean isValidLocation(Location location) {
-        // Every location in the world is valid in Vanilla
-        return true;
-    }
 }

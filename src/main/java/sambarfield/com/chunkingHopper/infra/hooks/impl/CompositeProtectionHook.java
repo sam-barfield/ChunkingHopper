@@ -47,20 +47,6 @@ public class CompositeProtectionHook implements ProtectionHook {
     }
 
     @Override
-    public boolean isValidLocation(Location location) {
-        if (hooks.isEmpty())
-            return true;
-
-        for (ProtectionHook hook : hooks) {
-            if (hook.isValidLocation(location)) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    @Override
     public Result isSameRegion(Location locA, Location locB) {
         for (ProtectionHook hook : hooks) {
             Result result = hook.isSameRegion(locA, locB);

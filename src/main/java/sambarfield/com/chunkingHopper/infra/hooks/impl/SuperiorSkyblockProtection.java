@@ -52,11 +52,6 @@ public class SuperiorSkyblockProtection implements ProtectionHook {
     }
 
     @Override
-    public boolean isValidLocation(Location location) {
-        return SuperiorSkyblockAPI.getIslandAt(location) != null;
-    }
-
-    @Override
     public Result isSameRegion(Location locA, Location locB) {
         Island islandA = SuperiorSkyblockAPI.getIslandAt(locA);
         Island islandB = SuperiorSkyblockAPI.getIslandAt(locB);

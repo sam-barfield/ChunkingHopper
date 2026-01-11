@@ -58,6 +58,10 @@ public class Bootstrap {
 
     }
 
+    public static void handleOnLoad() {
+        HookManager.handleOnLoadHooks();
+    }
+
     private void startSystems() {
         HookManager hookManager = new HookManager(plugin);
         this.collectorItemFactory = new CollectorItem(plugin, configService);

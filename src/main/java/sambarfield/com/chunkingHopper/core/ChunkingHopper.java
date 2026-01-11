@@ -19,4 +19,9 @@ public class ChunkingHopper extends JavaPlugin {
             this.bootstrap.shutdown();
         }
     }
+
+    @Override
+    public void onLoad() {
+        Bootstrap.handleOnLoad();
+    }
 }

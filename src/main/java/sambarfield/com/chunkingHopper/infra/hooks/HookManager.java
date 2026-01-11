@@ -36,10 +36,16 @@ public class HookManager implements Listener {
         pm.registerEvents(this, plugin);
     }
 
-    @EventHandler
+    @EventHandler(ignoreCancelled = true)
     public void onPluginEnable(PluginEnableEvent event) {
         String pluginName = event.getPlugin().getName();
         registerHookByName(pluginName);
+    }
+
+    // Some hooks need to run code before their respective plugins are enabled,
+    // like updating a register
+    public static void handleOnLoadHooks() {
+        WorldGuardProtection.registerFlag();
     }
 
     private void checkAndRegisterAll(PluginManager pm) {
@@ -48,6 +54,7 @@ public class HookManager implements Listener {
         if (pm.isPluginEnabled("SuperiorSkyblock2")) registerHookByName("SuperiorSkyblock2");
         if (pm.isPluginEnabled("RoseStacker")) registerHookByName("RoseStacker");
         if (pm.isPluginEnabled("PlayerPoints")) registerHookByName("PlayerPoints");
+        if (pm.isPluginEnabled("WorldGuard")) registerHookByName("WorldGuard");
     }
 
     private void registerHookByName(String name) {
@@ -70,6 +77,13 @@ public class HookManager implements Listener {
                 if (!(economyHook instanceof PlayerPointsHook)) {
                     this.economyHook = new PlayerPointsHook();
                     plugin.getLogger().info("Hooked: PlayerPoints");
+                }
+            }
+            case "WorldGuard" -> {
+                if (compositeProtectionHook.getHooks().stream().noneMatch(hook -> hook instanceof WorldGuardProtection)) {
+                    WorldGuardProtection wg = new WorldGuardProtection();
+                    compositeProtectionHook.addHook(wg);
+                    plugin.getLogger().info("Hooked: WorldGuard");
                 }
             }
         }
