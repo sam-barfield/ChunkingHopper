@@ -85,6 +85,7 @@ public class CollectorMainMenu extends BaseGui {
 
         buttons.add(getRenameButton(ctx));
         buttons.add(getStatsButton(ctx));
+        buttons.add(getRedstoneSensitivityButton(ctx));
 
         // Space buttons out nicely
         addItemEveryOtherSlot(gui, 2, 9, buttons);
@@ -268,6 +269,19 @@ public class CollectorMainMenu extends BaseGui {
             .name(configService.parse(configService.getMessages().collector().menu().mainMenu().statusButton().title(), placeholders))
             .lore(configService.parseList(configService.getMessages().collector().menu().mainMenu().statusButton().lore(), placeholders))
             .asGuiItem();
+    }
+
+    // Redstone sensitivity button
+    private GuiItem getRedstoneSensitivityButton(CollectorMenuContext ctx) {
+        return ItemBuilder.from(Material.REDSTONE_TORCH)
+                .name(configService.parse(configService.getMessages().collector().menu().mainMenu().redstoneButton().title()))
+                .lore(configService.parseList(configService.getMessages().collector().menu().mainMenu().redstoneButton().lore(),
+                        Placeholder.parsed("redstone_control", ctx.collector().isRedstoneSensitive() ? "<green>Enabled" : "<red>Disabled")))
+                .asGuiItem(event -> {
+                    ctx.collector().setRedstoneSensitive(!ctx.collector().isRedstoneSensitive());
+                    collectorService.updateCollector(ctx.collector());
+                    open(ctx);
+                });
     }
 
     // Refresh menu button

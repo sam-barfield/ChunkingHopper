@@ -82,7 +82,8 @@ public record MessageModel(
             ButtonMessages visualiseButton,
             RenameButtonMessages renameButton,
             ButtonMessages statusButton,
-            ButtonMessages teleportButton
+            ButtonMessages teleportButton,
+            ButtonMessages redstoneButton
     ) {}
 
     @ConfigSerializable

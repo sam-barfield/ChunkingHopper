@@ -1,6 +1,7 @@
 package sambarfield.com.chunkingHopper.feature.collector.service;
 
 import org.bukkit.Location;
+import org.bukkit.block.Block;
 import org.bukkit.block.Container;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
@@ -53,6 +54,13 @@ public class CollectionEngine {
         for (Collector collector : collectors) {
             if (totalToMove <= 0)
                 break;
+
+            // Don't collect if redstone sensitive
+            if (collector.isRedstoneSensitive()) {
+                Block block = collector.getLocation().getBlock();
+                if (block.isBlockPowered() || block.isBlockIndirectlyPowered())
+                    continue;
+            }
 
             // Filter check
             if (!collector.getFilter().allows(stack))

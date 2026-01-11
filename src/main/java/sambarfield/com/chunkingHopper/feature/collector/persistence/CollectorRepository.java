@@ -32,7 +32,8 @@ public class CollectorRepository {
                 "level INT, " +
                 "whitelist BOOLEAN, " +
                 "filter_items LONGBLOB," +
-                "name VARCHAR(64))";
+                "name VARCHAR(64)," +
+                "redstone_sensitive BOOLEAN)";
 
         try (Connection conn = database.getConnection(); Statement stmt = conn.createStatement()) {
             stmt.execute(sql);
@@ -41,8 +42,17 @@ public class CollectorRepository {
         }
     }
 
+    public void runMigrations() {
+        try (Connection conn = database.getConnection()) {
+            // Redstone sensitive column
+            database.ensureColumn(conn, "collectors", "redstone_sensitive", "BOOLEAN DEFAULT FALSE");
+        } catch (SQLException e) {
+            logger.severe("Error running migrations: " + e.getMessage());
+        }
+    }
+
     public void save(Collector collector) {
-        String sql = "REPLACE INTO collectors (uuid, owner, world, x, y, z, chest_world, chest_x, chest_y, chest_z, level, whitelist, filter_items, name) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        String sql = "REPLACE INTO collectors (uuid, owner, world, x, y, z, chest_world, chest_x, chest_y, chest_z, level, whitelist, filter_items, name, redstone_sensitive) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         try (Connection conn = database.getConnection(); PreparedStatement pstmt = conn.prepareStatement(sql)) {
             pstmt.setString(1, collector.getId().toString());
@@ -73,6 +83,7 @@ public class CollectorRepository {
             pstmt.setBytes(13, filterBytes);
 
             pstmt.setString(14, collector.getName());
+            pstmt.setBoolean(15, collector.isRedstoneSensitive());
 
             pstmt.executeUpdate();
         } catch (SQLException e) {
@@ -113,6 +124,7 @@ public class CollectorRepository {
                 }
 
                 collector.setName(rs.getString("name"));
+                collector.setRedstoneSensitive(rs.getBoolean("redstone_sensitive"));
 
                 list.add(collector);
             }

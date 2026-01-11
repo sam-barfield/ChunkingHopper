@@ -78,6 +78,11 @@ collector:
         title: "<italic:false><white>Teleport"
         lore:
           - "<italic:false><gray>Teleport to this collector."
+      redstone-button:
+        title: "<italic:false><white>Redstone Control"
+        lore:
+          - "<italic:false><gray>Status: <aqua><redstone_control></aqua>"
+          - "<italic:false><gray>Toggle redstone sensitivity."
     filter-menu:
       title: "Filter - <filter_mode>"
       mode-button:

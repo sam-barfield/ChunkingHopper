@@ -15,6 +15,7 @@ public class Collector {
     private int level;
     private final CollectorStats stats = new CollectorStats();
     private boolean fullOnLastPickup = false;
+    private boolean redstoneSensitive = false;
 
     public Collector(UUID id, UUID owner, Location location) {
         this.id = id;
@@ -74,5 +75,13 @@ public class Collector {
 
     public void setFullOnLastPickup(boolean fullOnLastPickup) {
         this.fullOnLastPickup = fullOnLastPickup;
+    }
+
+    public boolean isRedstoneSensitive() {
+        return redstoneSensitive;
+    }
+
+    public void setRedstoneSensitive(boolean redstoneSensitive) {
+        this.redstoneSensitive = redstoneSensitive;
     }
 }

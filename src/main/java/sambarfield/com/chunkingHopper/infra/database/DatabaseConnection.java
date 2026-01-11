@@ -5,18 +5,20 @@ import com.zaxxer.hikari.HikariDataSource;
 import sambarfield.com.chunkingHopper.core.ChunkingHopper;
 import sambarfield.com.chunkingHopper.infra.config.ConfigurationService;
 
-import java.sql.Connection;
-import java.sql.SQLException;
+import java.sql.*;
+import java.util.logging.Logger;
 
 public class DatabaseConnection {
     private final ChunkingHopper plugin;
 
     private final ConfigurationService configService;
     private HikariDataSource dataSource;
+    private final Logger logger;
 
-    public DatabaseConnection(ChunkingHopper plugin, ConfigurationService configService) {
+    public DatabaseConnection(ChunkingHopper plugin, ConfigurationService configService, Logger logger) {
         this.plugin = plugin;
         this.configService = configService;
+        this.logger = logger;
     }
 
     // Attempt to connect to the database
@@ -68,6 +70,19 @@ public class DatabaseConnection {
         if (dataSource != null && !dataSource.isClosed()) {
             dataSource.close();
             plugin.getLogger().info("Database connection pool closed.");
+        }
+    }
+
+    // Helper for ensuring columns exist in the database
+    public void ensureColumn(Connection conn, String table, String column, String type) throws SQLException {
+        DatabaseMetaData meta = conn.getMetaData();
+        try (ResultSet rs = meta.getColumns(null, null, table, column)) {
+            if (!rs.next()) {
+                try (Statement stmt = conn.createStatement()) {
+                    stmt.execute("ALTER TABLE " + table + " ADD COLUMN " + column + " " + type);
+                    logger.info(String.format("Database Migration: Added '%s' to '%s' table.", column, table));
+                }
+            }
         }
     }
 }

@@ -43,7 +43,7 @@ public class Bootstrap {
     public void initialize() {
         // Infra
         this.configService = new ConfigurationService(plugin);
-        database = new DatabaseConnection(plugin, configService);
+        database = new DatabaseConnection(plugin, configService, plugin.getLogger());
 
         // Attempt database connection
         if (!database.connect()) {
@@ -71,6 +71,7 @@ public class Bootstrap {
         // Persistence
         CollectorRepository collectorRepository = new CollectorRepository(database, plugin.getLogger());
         collectorRepository.initTables();
+        collectorRepository.runMigrations();
 
         // Service
         visualisationService = new VisualisationService(plugin, configService);
