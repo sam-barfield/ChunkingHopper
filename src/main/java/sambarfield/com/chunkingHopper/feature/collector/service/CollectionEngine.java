@@ -62,8 +62,12 @@ public class CollectionEngine {
             Location chestLoc = collector.getLinkedChest();
             if (chestLoc == null || !chestLoc.isWorldLoaded())
                 continue;
-            if (!(chestLoc.getBlock().getState() instanceof Container container))
+
+            // If the storage link is not a container, then it's been deleted/replaced
+            if (!(chestLoc.getBlock().getState() instanceof Container container)) {
+                collector.setLinkedChest(null);
                 continue;
+            }
 
             PreCollectEvent event = new PreCollectEvent(collector, stack, loc, totalToMove);
             event.callEvent();

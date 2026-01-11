@@ -12,6 +12,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Sound;
+import org.bukkit.block.Container;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
@@ -168,7 +169,22 @@ public class CollectorMainMenu extends BaseGui {
         String chestLocation = linkedChest == null ? "None"
                 : linkedChest.getBlockX() + ", " + linkedChest.getBlockY() + ", " + linkedChest.getBlockZ();
 
-        Inventory linkedChestInventory = ChunkUtils.loadContainerInventory(linkedChest, plugin);
+        // Safely load chest chunk and fetch its inventory
+        Inventory linkedChestInventory = null;
+        if (linkedChest != null && linkedChest.isWorldLoaded()) {
+            try (ChunkUtils.ChunkTicket ticket = new ChunkUtils.ChunkTicket(linkedChest, plugin)) {
+                if (ticket.isLoaded()) {
+                    if (linkedChest.getBlock().getState() instanceof Container container) {
+                        linkedChestInventory = container.getInventory();
+                    } else {
+                        // If the storage link is not a container, then it's been deleted/replaced
+                        ctx.collector().setLinkedChest(null);
+                        collectorService.updateCollector(ctx.collector());
+                    }
+                }
+            }
+        }
+
         String chestFullness = linkedChestInventory == null ? "--" : InventoryUtils.getInventoryFullnessString(linkedChestInventory);
 
         TagResolver[] placeholders = {

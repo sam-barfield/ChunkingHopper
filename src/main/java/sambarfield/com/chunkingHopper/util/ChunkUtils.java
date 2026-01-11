@@ -7,6 +7,49 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public class ChunkUtils {
+
+    /*
+        Will attempt to load the chunk, and automatically unload it when finished
+     */
+    public static class ChunkTicket implements AutoCloseable {
+        private final Chunk chunk;
+        private final JavaPlugin plugin;
+        private boolean manuallyLoaded = false;
+        private boolean loaded = false;
+
+        public ChunkTicket(Location location, JavaPlugin plugin) {
+            this.chunk = location.getChunk();
+            this.plugin = plugin;
+
+            if (!chunk.isLoaded()) {
+                loaded = chunk.load();
+
+                if (loaded) {
+                    chunk.addPluginChunkTicket(plugin);
+                    manuallyLoaded = true;
+                }
+            } else {
+                loaded = true;
+                manuallyLoaded = false;
+            }
+        }
+
+        public boolean isLoaded() {
+            return loaded;
+        }
+
+        public Chunk getChunk() {
+            return chunk;
+        }
+
+        @Override
+        public void close() {
+            if (manuallyLoaded) {
+                chunk.removePluginChunkTicket(plugin);
+            }
+        }
+    }
+
     /*
         This method will safely fetch the inventory of a container at the given location,
         if the chunk is not loaded, it will safely load it and unload it afterwards.
