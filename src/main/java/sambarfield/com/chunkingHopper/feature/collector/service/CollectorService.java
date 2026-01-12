@@ -56,7 +56,7 @@ public class CollectorService {
         // Register listeners
         PluginManager pm = plugin.getServer().getPluginManager();
         pm.registerEvents(new BlockListener(this, configService, collectorItem), plugin);
-        pm.registerEvents(new ItemSpawnListener(this, hookManager), plugin);
+        pm.registerEvents(new ItemSpawnListener(this, hookManager, plugin), plugin);
         pm.registerEvents(new WorldLoadListener(this), plugin);
         pm.registerEvents(new ItemCollectedListener(), plugin);
     }
