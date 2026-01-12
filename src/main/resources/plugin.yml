@@ -32,3 +32,6 @@ permissions:
   chunkinghopper.manage_trust:
     description: Allows a player to allow other players to access their collectors.
     default: true
+  chunkinghopper.repair:
+    description: Allow repairing a chunk by ensuring collectors in the chunk match what is in memory.
+    default: op

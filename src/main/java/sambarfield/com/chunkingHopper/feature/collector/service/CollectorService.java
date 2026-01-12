@@ -1,9 +1,9 @@
 package sambarfield.com.chunkingHopper.feature.collector.service;
 
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
-import org.bukkit.Bukkit;
-import org.bukkit.Location;
-import org.bukkit.World;
+import org.bukkit.*;
+import org.bukkit.block.BlockState;
+import org.bukkit.block.TileState;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.PluginManager;
@@ -26,7 +26,8 @@ import sambarfield.com.chunkingHopper.feature.trust.TrustService;
 import sambarfield.com.chunkingHopper.infra.config.ConfigurationService;
 import sambarfield.com.chunkingHopper.infra.hooks.HookManager;
 
-import java.util.Set;
+import java.util.*;
+import java.util.stream.Collectors;
 
 public class CollectorService {
 
@@ -134,10 +135,6 @@ public class CollectorService {
         repository.loadForWorld(world).forEach(index::register);
     }
 
-    public Set<ChunkKey> getCollectingChunks() {
-        return index.getCollectingChunks();
-    }
-
     public CollectorResult processItemStack(ItemStack stack, Location loc) {
         return collectionEngine.processItemStack(stack, loc);
     }
@@ -178,5 +175,52 @@ public class CollectorService {
     public void removeFromFilter(Collector collector, ItemStack item) {
         collector.getFilter().getItems().remove(item);
         updateCollector(collector);
+    }
+
+    public String repairChunk(Chunk chunk) {
+        ChunkKey chunkKey = ChunkKey.from(chunk);
+
+        Map<UUID, Location> chunkCollectors = Arrays.stream(chunk.getTileEntities())
+                .filter(state -> state instanceof TileState tileState &&
+                        collectorItem.getCollectorUuidFromState(tileState) != null)
+                .collect(Collectors.toMap(
+                        state -> collectorItem.getCollectorUuidFromState((TileState) state),
+                        BlockState::getLocation,
+                        (existing, replacement) -> existing
+                ));
+
+        Set<Collector> memCollectors = index.getCollectorsInChunk(chunkKey);
+        Set<UUID> memCollectorsIds = memCollectors.stream().map(Collector::getId).collect(Collectors.toSet());
+
+        // Check which collectors are missing from the index but exist in the chunk
+        List<UUID> missingFromIndex = chunkCollectors.keySet().stream()
+                .filter(id -> !memCollectorsIds.contains(id))
+                .toList();
+
+        // Check which collectors are missing from the chunk but exist in the index
+        List<UUID> missingFromWorld = memCollectorsIds.stream()
+                .filter(id -> !chunkCollectors.containsKey(id))
+                .toList();
+
+        if (missingFromIndex.isEmpty() && missingFromWorld.isEmpty()) return "Chunk is healthy.";
+
+        // If they are missing from the index, they should be deleted from the chunk
+        if (!missingFromIndex.isEmpty()) {
+            for (UUID collectorId : missingFromIndex) {
+                Location location = chunkCollectors.get(collectorId);
+                location.getBlock().setType(Material.AIR);
+                location.getWorld().dropItemNaturally(location,
+                        collectorItem.create(collectorItem.getLevel(location.getBlock())));
+            }
+        }
+
+        // If they are missing from the world, they should be removed from the index and database
+        if (!missingFromWorld.isEmpty()) {
+            memCollectors.stream()
+                    .filter(collector -> missingFromWorld.contains(collector.getId()))
+                    .forEach(this::deleteCollector);
+        }
+
+        return String.format("Chunk repaired. %d removed from memory, %d removed from world.", missingFromWorld.size(), missingFromIndex.size());
     }
 }

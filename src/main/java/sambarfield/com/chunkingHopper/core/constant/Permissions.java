@@ -11,7 +11,8 @@ public enum Permissions {
     TELEPORT("chunkinghopper.teleport"),
     MANAGER_OTHERS("chunkinghopper.manage_others"),
     MAX_COLLECTORS("chunkinghopper.max_collectors."),
-    MANAGE_TRUST("chunkinghopper.manage_trust");
+    MANAGE_TRUST("chunkinghopper.manage_trust"),
+    REPAIR("chunkinghopper.repair");
 
     private final String node;
 

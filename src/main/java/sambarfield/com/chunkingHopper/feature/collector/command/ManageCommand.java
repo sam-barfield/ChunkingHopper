@@ -54,7 +54,7 @@ public class ManageCommand {
             menuService.openManageMenu(CollectorMenuContext.manage(player, target));
             return Command.SINGLE_SUCCESS;
         } catch (CommandSyntaxException e) {
-            ctx.getSource().getSender().sendMessage(configService.getMessages().general().error().playerNotFound());
+            player.sendMessage(configService.getMessages().general().error().playerNotFound());
             return 0;
         }
     }

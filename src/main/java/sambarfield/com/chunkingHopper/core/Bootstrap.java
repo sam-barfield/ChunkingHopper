@@ -143,7 +143,8 @@ public class Bootstrap {
                     () -> linkerItemFactory,
                     this::reload,
                     () -> collectorMenuService,
-                    () -> trustService
+                    () -> trustService,
+                    () -> collectorService
             );
             isFirstLoad = false;
         }

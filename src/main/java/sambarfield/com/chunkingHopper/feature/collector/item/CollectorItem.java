@@ -52,6 +52,14 @@ public class CollectorItem {
                 .getOrDefault(levelKey, PersistentDataType.INTEGER, 1);
     }
 
+    public int getLevel(Block block) {
+        if (block.getState() instanceof TileState state) {
+            return state.getPersistentDataContainer().getOrDefault(levelKey, PersistentDataType.INTEGER, 1);
+        } else {
+            return 1;
+        }
+    }
+
     public UUID getCollectorUuidFromState(TileState state) {
         String id = state.getPersistentDataContainer().get(collectorIdKey, PersistentDataType.STRING);
 

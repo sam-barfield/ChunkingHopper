@@ -90,7 +90,7 @@ collector:
       invalid-filter-item: "<red>You cannot filter collector items."
       filter-is-full: "<red>The filter is full."
     manage-menu:
-      title: "<collector_name> - Manage"
+      title: "<player_name> - Manage"
       manage-collector-button:
         title: "<italic:false><aqua><collector_name>"
         lore:

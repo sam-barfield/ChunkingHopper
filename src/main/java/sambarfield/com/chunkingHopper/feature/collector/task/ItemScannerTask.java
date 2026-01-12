@@ -31,7 +31,7 @@ public class ItemScannerTask extends BukkitRunnable {
             Loops through the chunk index, rather than through worlds. This avoids
             scanning items in the worlds or chunks that have no collectors.
          */
-        for (ChunkKey chunkKey : collectorService.getCollectingChunks()) {
+        for (ChunkKey chunkKey : collectorService.getIndex().getCollectingChunks()) {
             // Validate the world exists and the chunk is loaded
             World world = Bukkit.getWorld(chunkKey.world());
             if (world == null) continue;

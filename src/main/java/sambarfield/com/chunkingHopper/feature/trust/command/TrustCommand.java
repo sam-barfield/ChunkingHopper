@@ -38,7 +38,7 @@ public class TrustCommand {
 
     private static int runTrustPlayerCommandNoArg(CommandContext<CommandSourceStack> ctx, ConfigurationService configService,
                                              TrustService trustService) {
-        if (!(ctx.getSource().getSender() instanceof Player)) {
+        if (!(ctx.getSource().getSender() instanceof Player player)) {
             ctx.getSource().getSender().sendMessage(configService.getMessages().general().error().playerOnlyCmd());
             return 0;
         }
@@ -47,16 +47,16 @@ public class TrustCommand {
             final PlayerSelectorArgumentResolver targetResolver = ctx.getArgument("player", PlayerSelectorArgumentResolver.class);
             final Player target = targetResolver.resolve(ctx.getSource()).getFirst();
 
-            return handleTrust(ctx, configService, trustService, target, "allow");
+            return handleTrust(ctx, configService, trustService, player, target, "allow");
         } catch (CommandSyntaxException e) {
-            ctx.getSource().getSender().sendMessage(configService.getMessages().general().error().playerNotFound());
+            player.sendMessage(configService.getMessages().general().error().playerNotFound());
             return 0;
         }
     }
 
     private static int runTrustPlayerCommand(CommandContext<CommandSourceStack> ctx, ConfigurationService configService,
                                                   TrustService trustService) {
-        if (!(ctx.getSource().getSender() instanceof Player)) {
+        if (!(ctx.getSource().getSender() instanceof Player player)) {
             ctx.getSource().getSender().sendMessage(configService.getMessages().general().error().playerOnlyCmd());
             return 0;
         }
@@ -66,9 +66,9 @@ public class TrustCommand {
             final Player target = targetResolver.resolve(ctx.getSource()).getFirst();
 
             String accessArg = ctx.getArgument("access", String.class);
-            return handleTrust(ctx, configService, trustService, target, accessArg);
+            return handleTrust(ctx, configService, trustService, player, target, accessArg);
         } catch (CommandSyntaxException e) {
-            ctx.getSource().getSender().sendMessage(configService.getMessages().general().error().playerNotFound());
+            player.sendMessage(configService.getMessages().general().error().playerNotFound());
             return 0;
         }
     }
@@ -96,9 +96,7 @@ public class TrustCommand {
     }
 
     private static int handleTrust(CommandContext<CommandSourceStack> ctx, ConfigurationService configService,
-                                             TrustService trustService, Player target, String accessArg) {
-        Player player = (Player) ctx.getSource().getSender();
-
+                                             TrustService trustService, Player player, Player target, String accessArg) {
         if (target.getUniqueId().equals(player.getUniqueId())) {
             player.sendMessage(configService.getMessages().trust().trustingSelf());
             return 0;
