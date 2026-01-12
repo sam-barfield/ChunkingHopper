@@ -10,7 +10,8 @@ public record MessageModel(
         GeneralMessages general,
         VisualisationMessages visualisation,
         LinkingMessages linking,
-        CollectorMessages collector
+        CollectorMessages collector,
+        TrustMessages trust
 ) {
     @ConfigSerializable
     public record GeneralMessages(ErrorMessages error, String itemGiven) {}
@@ -107,4 +108,15 @@ public record MessageModel(
     // For buttons with just title/lore
     @ConfigSerializable
     public record ButtonMessages(String title, List<String> lore) {}
+
+    @ConfigSerializable
+    public record TrustMessages(
+            Component invalidTrustArg,
+            Component alreadyTrusted,
+            Component alreadyNotTrusted,
+            Component trustingSelf,
+            String trustSuccess,
+            String trustRemovedSuccess,
+            Component trustResetSuccess
+    ) {}
 }

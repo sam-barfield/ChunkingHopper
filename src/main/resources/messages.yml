@@ -102,3 +102,12 @@ collector:
     shared:
       refresh-button:
         title: "<italic:false><white>Refresh"
+
+trust:
+  invalid-trust-arg: "<red>Invalid argument. Use 'allow' or 'deny'."
+  already-trusted: "<red>This player is already trusted."
+  already-not-trusted: "<red>This player is not trusted."
+  trusting-self: "<red>You cannot trust yourself."
+  trust-success: "<gray>Successfully trusted <green><player_name></green>."
+  trust-removed-success: "<gray>Successfully removed trust from <green><player_name></green>."
+  trust-reset-success: "<gray>Successfully removed all trusted players."

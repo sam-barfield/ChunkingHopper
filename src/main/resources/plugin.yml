@@ -29,3 +29,6 @@ permissions:
   chunkinghopper.max_collectors.*:
     description: Allows owning a specific amount of collectors.
     default: false
+  chunkinghopper.manage_trust:
+    description: Allows a player to allow other players to access their collectors.
+    default: true

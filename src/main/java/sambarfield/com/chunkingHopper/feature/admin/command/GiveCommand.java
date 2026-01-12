@@ -52,7 +52,7 @@ public class GiveCommand {
             return 0;
         }
 
-        return handleGive(ctx, player, configService, collectorItem, linkerItem,defaultAmount);
+        return handleGive(ctx, player, configService, collectorItem, linkerItem, defaultAmount);
     }
 
     private static int runGiveCommand(CommandContext<CommandSourceStack> ctx, ConfigurationService configService,
@@ -62,7 +62,7 @@ public class GiveCommand {
             // Assuming resolve returns a list, getting first
             final Player target = targetResolver.resolve(ctx.getSource()).getFirst();
 
-            return handleGive(ctx, target, configService, collectorItem, linkerItem,defaultAmount);
+            return handleGive(ctx, target, configService, collectorItem, linkerItem, defaultAmount);
         } catch (CommandSyntaxException e) {
             ctx.getSource().getSender().sendMessage(configService.getMessages().general().error().playerNotFound());
             return 0;

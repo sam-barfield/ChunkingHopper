@@ -22,6 +22,7 @@ import sambarfield.com.chunkingHopper.feature.collector.model.Collector;
 import sambarfield.com.chunkingHopper.feature.collector.model.CollectorResult;
 import sambarfield.com.chunkingHopper.feature.collector.persistence.CollectorRepository;
 import sambarfield.com.chunkingHopper.feature.collector.task.ItemScannerTask;
+import sambarfield.com.chunkingHopper.feature.trust.TrustService;
 import sambarfield.com.chunkingHopper.infra.config.ConfigurationService;
 import sambarfield.com.chunkingHopper.infra.hooks.HookManager;
 
@@ -36,11 +37,13 @@ public class CollectorService {
     private final CollectionEngine collectionEngine;
     private final ChunkingHopper plugin;
     private final CollectorItem collectorItem;
+    private final TrustService trustService;
 
     private BukkitTask activeTask;
 
     public CollectorService(ConfigurationService configService, CollectorRepository repository, HookManager hookManager,
-                            CollectorIndex index, CollectionEngine collectionEngine, ChunkingHopper plugin, CollectorItem collectorItem) {
+                            CollectorIndex index, CollectionEngine collectionEngine, ChunkingHopper plugin, CollectorItem collectorItem,
+                            TrustService trustService) {
         this.configService = configService;
         this.repository = repository;
         this.hookManager = hookManager;
@@ -48,6 +51,7 @@ public class CollectorService {
         this.plugin = plugin;
         this.index = index;
         this.collectorItem = collectorItem;
+        this.trustService = trustService;
 
         // Register listeners
         PluginManager pm = plugin.getServer().getPluginManager();
@@ -87,8 +91,8 @@ public class CollectorService {
             return protection;
         }
 
-        // If the player owns the collector - allow access
-        if (collector.getOwner().equals(player.getUniqueId())) {
+        // If the player is the owner or trusted, allow access
+        if (trustService.isTrusted(collector.getOwner(), player.getUniqueId())) {
             return Result.allow();
         }
 

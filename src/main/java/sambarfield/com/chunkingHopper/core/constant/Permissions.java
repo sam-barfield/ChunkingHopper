@@ -10,7 +10,8 @@ public enum Permissions {
     RELOAD("chunkinghopper.reload"),
     TELEPORT("chunkinghopper.teleport"),
     MANAGER_OTHERS("chunkinghopper.manage_others"),
-    MAX_COLLECTORS("chunkinghopper.max_collectors.");
+    MAX_COLLECTORS("chunkinghopper.max_collectors."),
+    MANAGE_TRUST("chunkinghopper.manage_trust");
 
     private final String node;
 

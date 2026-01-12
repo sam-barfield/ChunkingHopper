@@ -17,6 +17,8 @@ import sambarfield.com.chunkingHopper.feature.collector.service.CollectorService
 import sambarfield.com.chunkingHopper.feature.linking.item.LinkerItem;
 import sambarfield.com.chunkingHopper.feature.linking.service.LinkerService;
 import sambarfield.com.chunkingHopper.feature.effects.VisualisationService;
+import sambarfield.com.chunkingHopper.feature.trust.TrustService;
+import sambarfield.com.chunkingHopper.feature.trust.persistence.TrustRepository;
 import sambarfield.com.chunkingHopper.infra.config.ConfigurationService;
 import sambarfield.com.chunkingHopper.infra.database.DatabaseConnection;
 import sambarfield.com.chunkingHopper.infra.gui.NavigationService;
@@ -35,6 +37,7 @@ public class Bootstrap {
     private VisualisationService visualisationService;
     private CollectorService collectorService;
     private CollectorMenuService collectorMenuService;
+    private TrustService trustService;
 
     public Bootstrap(ChunkingHopper plugin) {
         this.plugin = plugin;
@@ -73,13 +76,18 @@ public class Bootstrap {
         collectorRepository.initTables();
         collectorRepository.runMigrations();
 
+        TrustRepository trustRepository = new TrustRepository(database, plugin.getLogger());
+        trustRepository.initTables();
+
         // Service
         visualisationService = new VisualisationService(plugin, configService);
+        trustService = new TrustService(trustRepository);
         CollectorIndex collectorIndex = new CollectorIndex();
         CollectionEngine collectionEngine = new CollectionEngine(collectorIndex, collectorItemFactory, linkerItemFactory);
-        collectorService = new CollectorService(configService, collectorRepository, hookManager, collectorIndex, collectionEngine, plugin, collectorItemFactory);
+        collectorService = new CollectorService(configService, collectorRepository, hookManager, collectorIndex, collectionEngine, plugin, collectorItemFactory, trustService);
         LinkerService linkerService = new LinkerService(hookManager, configService, collectorItemFactory, collectorService, linkerItemFactory, plugin);
 
+        trustService.loadTrust();
         collectorService.loadInitialWorlds();
 
         // Presentation
@@ -134,7 +142,8 @@ public class Bootstrap {
                     () -> collectorItemFactory,
                     () -> linkerItemFactory,
                     this::reload,
-                    () -> collectorMenuService
+                    () -> collectorMenuService,
+                    () -> trustService
             );
             isFirstLoad = false;
         }
