@@ -34,8 +34,8 @@ public class LinkerService {
         // Register linking interaction listener
         plugin.getServer().getPluginManager().registerEvents(
                 new LinkingListener(
-                    collectorService, this, configService, collectorItem, linkerItem),
-                    plugin
+                        collectorService, this, configService, collectorItem, linkerItem),
+                plugin
         );
     }
 

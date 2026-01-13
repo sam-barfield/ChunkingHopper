@@ -38,7 +38,7 @@ public class TrustRepository {
 
         try (Connection conn = database.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql);
-             ResultSet rs = pstmt.executeQuery())  {
+             ResultSet rs = pstmt.executeQuery()) {
 
             while (rs.next()) {
                 UUID owner = UUID.fromString(rs.getString("owner_uuid"));

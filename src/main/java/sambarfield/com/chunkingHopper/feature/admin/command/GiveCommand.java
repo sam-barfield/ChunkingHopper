@@ -70,7 +70,7 @@ public class GiveCommand {
     }
 
     private static int handleGive(CommandContext<CommandSourceStack> ctx, Player player, ConfigurationService configService,
-                           CollectorItem collectorItem, LinkerItem linkerItem, Integer defaultAmount) {
+                                  CollectorItem collectorItem, LinkerItem linkerItem, Integer defaultAmount) {
         String itemType = ctx.getArgument("item", String.class);
         Integer amount = defaultAmount;
         if (amount == null) {

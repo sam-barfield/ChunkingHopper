@@ -57,19 +57,19 @@ public class CollectorFilterMenu extends BaseGui {
 
         // Toggle Mode
         gui.setItem(6, 5, ItemBuilder.from(ctx.collector().getFilter().isWhitelist() ? Material.WHITE_CONCRETE : Material.BLACK_CONCRETE)
-            .name(configService.parse(configService.getMessages().collector().menu().filterMenu().modeButton().title(), Placeholder.unparsed("filter_mode", mode)))
-            .asGuiItem(event -> {
-                ctx.collector().getFilter().setWhitelist(!ctx.collector().getFilter().isWhitelist());
-                collectorService.updateCollector(ctx.collector());
-                // Since we expect the title to change, we need to reopen the gui
-                open(ctx);
-            }));
+                .name(configService.parse(configService.getMessages().collector().menu().filterMenu().modeButton().title(), Placeholder.unparsed("filter_mode", mode)))
+                .asGuiItem(event -> {
+                    ctx.collector().getFilter().setWhitelist(!ctx.collector().getFilter().isWhitelist());
+                    collectorService.updateCollector(ctx.collector());
+                    // Since we expect the title to change, we need to reopen the gui
+                    open(ctx);
+                }));
 
         // Back Button
         gui.setItem(6, 2, ItemBuilder.from(Material.PAPER)
-            .name(Component.text("Back").color(NamedTextColor.WHITE).decoration(TextDecoration.ITALIC, false))
-            .lore(Component.text("Go back to menu").color(NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false))
-            .asGuiItem(event -> menuService.back(ctx.viewer()))
+                .name(Component.text("Back").color(NamedTextColor.WHITE).decoration(TextDecoration.ITALIC, false))
+                .lore(Component.text("Go back to menu").color(NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false))
+                .asGuiItem(event -> menuService.back(ctx.viewer()))
         );
 
         // Handle Player Inventory Clicks

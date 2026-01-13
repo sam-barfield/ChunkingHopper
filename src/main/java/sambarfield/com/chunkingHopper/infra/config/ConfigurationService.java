@@ -11,7 +11,6 @@ import org.spongepowered.configurate.serialize.TypeSerializer;
 import org.spongepowered.configurate.yaml.NodeStyle;
 import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
 import sambarfield.com.chunkingHopper.core.ChunkingHopper;
-
 import sambarfield.com.chunkingHopper.infra.config.model.ConfigModel;
 import sambarfield.com.chunkingHopper.infra.config.model.MessageModel;
 
@@ -27,6 +26,24 @@ import java.util.stream.Collectors;
 public class ConfigurationService {
 
     private final ChunkingHopper plugin;
+    // Deserialize values into MiniMessage components
+    private final TypeSerializer<Component> componentSerializer = new TypeSerializer<>() {
+        @Override
+        public Component deserialize(@NonNull Type type, ConfigurationNode node) {
+            String val = node.getString();
+            return val == null ? Component.empty() : MiniMessage.miniMessage().deserialize(val);
+        }
+
+        @Override
+        public void serialize(@NonNull Type type, Component obj, @NonNull ConfigurationNode node) throws SerializationException {
+            if (obj == null) {
+                node.set(null);
+            } else {
+                // Turn MiniMessage back into a string when saving
+                node.set(MiniMessage.miniMessage().serialize(obj));
+            }
+        }
+    };
     private ConfigModel config;
     private MessageModel messages;
 
@@ -77,25 +94,6 @@ public class ConfigurationService {
         }
     }
 
-    // Deserialize values into MiniMessage components
-    private final TypeSerializer<Component> componentSerializer = new TypeSerializer<>() {
-        @Override
-        public Component deserialize(@NonNull Type type, ConfigurationNode node) {
-            String val = node.getString();
-            return val == null ? Component.empty() : MiniMessage.miniMessage().deserialize(val);
-        }
-
-        @Override
-        public void serialize(@NonNull Type type, Component obj, @NonNull ConfigurationNode node) throws SerializationException {
-            if (obj == null) {
-                node.set(null);
-            } else {
-                // Turn MiniMessage back into a string when saving
-                node.set(MiniMessage.miniMessage().serialize(obj));
-            }
-        }
-    };
-
     private YamlConfigurationLoader createUserLoader(Path filePath) {
         return YamlConfigurationLoader.builder()
                 .path(filePath)
@@ -121,9 +119,13 @@ public class ConfigurationService {
     }
 
 
-    public ConfigModel getConfig() { return config; }
+    public ConfigModel getConfig() {
+        return config;
+    }
 
-    public MessageModel getMessages() { return messages; }
+    public MessageModel getMessages() {
+        return messages;
+    }
 
     // Still need parsing helpers to support placeholders
     public Component parse(String raw, TagResolver... resolvers) {

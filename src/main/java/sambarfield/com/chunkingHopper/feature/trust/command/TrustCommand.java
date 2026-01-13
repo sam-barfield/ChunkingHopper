@@ -16,28 +16,29 @@ import sambarfield.com.chunkingHopper.feature.trust.TrustService;
 import sambarfield.com.chunkingHopper.infra.config.ConfigurationService;
 
 import java.util.function.Supplier;
+
 // Manage access to players collectors
 public class TrustCommand {
     public static LiteralArgumentBuilder<CommandSourceStack> createCommand(Supplier<ConfigurationService> configServiceProvider, Supplier<TrustService> trustServiceProvider) {
         return Commands.literal("trust")
-            .requires(sender -> Permissions.MANAGE_TRUST.has(sender.getSender()))
-            .then(Commands.argument("player", ArgumentTypes.player())
-                .executes(ctx -> runTrustPlayerCommandNoArg(ctx, configServiceProvider.get(), trustServiceProvider.get()))
-                    .then(Commands.argument("access", StringArgumentType.word())
-                            .suggests((ctx, builder) -> {
-                                builder.suggest("allow");
-                                builder.suggest("deny");
-                                return builder.buildFuture();
-                            })
-                            .executes(ctx -> runTrustPlayerCommand(ctx, configServiceProvider.get(), trustServiceProvider.get()))
-                    )
-            ).then(Commands.literal("reset")
-                .executes(ctx -> runTrustPlayerCommandReset(ctx, configServiceProvider.get(), trustServiceProvider.get()))
-            );
+                .requires(sender -> Permissions.MANAGE_TRUST.has(sender.getSender()))
+                .then(Commands.argument("player", ArgumentTypes.player())
+                        .executes(ctx -> runTrustPlayerCommandNoArg(ctx, configServiceProvider.get(), trustServiceProvider.get()))
+                        .then(Commands.argument("access", StringArgumentType.word())
+                                .suggests((ctx, builder) -> {
+                                    builder.suggest("allow");
+                                    builder.suggest("deny");
+                                    return builder.buildFuture();
+                                })
+                                .executes(ctx -> runTrustPlayerCommand(ctx, configServiceProvider.get(), trustServiceProvider.get()))
+                        )
+                ).then(Commands.literal("reset")
+                        .executes(ctx -> runTrustPlayerCommandReset(ctx, configServiceProvider.get(), trustServiceProvider.get()))
+                );
     }
 
     private static int runTrustPlayerCommandNoArg(CommandContext<CommandSourceStack> ctx, ConfigurationService configService,
-                                             TrustService trustService) {
+                                                  TrustService trustService) {
         if (!(ctx.getSource().getSender() instanceof Player player)) {
             ctx.getSource().getSender().sendMessage(configService.getMessages().general().error().playerOnlyCmd());
             return 0;
@@ -55,7 +56,7 @@ public class TrustCommand {
     }
 
     private static int runTrustPlayerCommand(CommandContext<CommandSourceStack> ctx, ConfigurationService configService,
-                                                  TrustService trustService) {
+                                             TrustService trustService) {
         if (!(ctx.getSource().getSender() instanceof Player player)) {
             ctx.getSource().getSender().sendMessage(configService.getMessages().general().error().playerOnlyCmd());
             return 0;
@@ -96,7 +97,7 @@ public class TrustCommand {
     }
 
     private static int handleTrust(CommandContext<CommandSourceStack> ctx, ConfigurationService configService,
-                                             TrustService trustService, Player player, Player target, String accessArg) {
+                                   TrustService trustService, Player player, Player target, String accessArg) {
         if (target.getUniqueId().equals(player.getUniqueId())) {
             player.sendMessage(configService.getMessages().trust().trustingSelf());
             return 0;

@@ -28,7 +28,8 @@ public class SuperiorSkyblockProtection implements ProtectionHook {
 
             try {
                 privilege = IslandPrivilege.getByName(privilegeName);
-            } catch(NullPointerException ignored) {}
+            } catch (NullPointerException ignored) {
+            }
 
             if (privilege != null) {
                 this.accessPrivilege = privilege;

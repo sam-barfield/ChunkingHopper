@@ -26,6 +26,10 @@ public class PostCollectEvent extends Event {
         this.amountCollected = amountCollected;
     }
 
+    public static HandlerList getHandlerList() {
+        return HANDLER_LIST;
+    }
+
     public Collector getCollector() {
         return collector;
     }
@@ -36,10 +40,6 @@ public class PostCollectEvent extends Event {
 
     public int getAmountCollected() {
         return amountCollected;
-    }
-
-    public static HandlerList getHandlerList() {
-        return HANDLER_LIST;
     }
 
     @Override

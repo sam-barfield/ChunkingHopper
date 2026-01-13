@@ -20,11 +20,11 @@ public class ManageCommand {
     public static LiteralArgumentBuilder<CommandSourceStack> createCommand(Supplier<ConfigurationService> configServiceProvider,
                                                                            Supplier<CollectorMenuService> menuServiceProvider) {
         return Commands.literal("manage")
-            .requires(sender -> Permissions.MANAGE.has(sender.getSender()))
-            .then(Commands.argument("player", ArgumentTypes.player())
-                .requires(sender -> Permissions.MANAGER_OTHERS.has(sender.getSender()))
-                .executes(ctx -> runManageForPlayerCommand(ctx, configServiceProvider.get(), menuServiceProvider.get())))
-            .executes(ctx -> runManageCommand(ctx, configServiceProvider.get(), menuServiceProvider.get()));
+                .requires(sender -> Permissions.MANAGE.has(sender.getSender()))
+                .then(Commands.argument("player", ArgumentTypes.player())
+                        .requires(sender -> Permissions.MANAGER_OTHERS.has(sender.getSender()))
+                        .executes(ctx -> runManageForPlayerCommand(ctx, configServiceProvider.get(), menuServiceProvider.get())))
+                .executes(ctx -> runManageCommand(ctx, configServiceProvider.get(), menuServiceProvider.get()));
     }
 
     private static int runManageCommand(CommandContext<CommandSourceStack> ctx, ConfigurationService configService,

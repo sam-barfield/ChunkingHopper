@@ -8,12 +8,12 @@ import java.util.UUID;
 public class Collector {
     private final UUID id;
     private final UUID owner;
-    private String name = "Collector";
     private final Location location;
     private final FilterSettings filter;
+    private final CollectorStats stats = new CollectorStats();
+    private String name = "Collector";
     private Location linkedChest;
     private int level;
-    private final CollectorStats stats = new CollectorStats();
     private boolean fullOnLastPickup = false;
     private boolean redstoneSensitive = false;
 

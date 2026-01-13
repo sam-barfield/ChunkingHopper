@@ -18,11 +18,10 @@ import sambarfield.com.chunkingHopper.feature.collector.model.Collector;
  */
 public class PreCollectEvent extends Event implements Cancellable {
     private static final HandlerList HANDLER_LIST = new HandlerList();
-    private boolean cancelled;
-
     private final Collector collector;
     private final ItemStack stack;
     private final Location location;
+    private boolean cancelled;
     private int amountToCollect;
 
     public PreCollectEvent(Collector collector, ItemStack stack, Location location, int amountToCollect) {
@@ -30,6 +29,10 @@ public class PreCollectEvent extends Event implements Cancellable {
         this.stack = stack;
         this.location = location;
         this.amountToCollect = amountToCollect;
+    }
+
+    public static HandlerList getHandlerList() {
+        return HANDLER_LIST;
     }
 
     public Collector getCollector() {
@@ -50,10 +53,6 @@ public class PreCollectEvent extends Event implements Cancellable {
 
     public void setAmountToCollect(int amountToCollect) {
         this.amountToCollect = amountToCollect;
-    }
-
-    public static HandlerList getHandlerList() {
-        return HANDLER_LIST;
     }
 
     @Override

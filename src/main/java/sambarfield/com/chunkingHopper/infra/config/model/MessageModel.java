@@ -14,7 +14,8 @@ public record MessageModel(
         TrustMessages trust
 ) {
     @ConfigSerializable
-    public record GeneralMessages(ErrorMessages error, String itemGiven) {}
+    public record GeneralMessages(ErrorMessages error, String itemGiven) {
+    }
 
     @ConfigSerializable
     public record ErrorMessages(
@@ -24,17 +25,20 @@ public record MessageModel(
             Component invalidArguments,
             Component invalidAmount,
             Component invalidItemType
-    ) {}
+    ) {
+    }
 
     @ConfigSerializable
-    public record VisualisationMessages(Component toggleEnabled, Component toggleDisabled, Component toggleSwitched) {}
+    public record VisualisationMessages(Component toggleEnabled, Component toggleDisabled, Component toggleSwitched) {
+    }
 
     @ConfigSerializable
     public record LinkingMessages(
             Component itemName,
             ConnectingMessages connecting,
             ToolButtonMessages toolButton
-    ) {}
+    ) {
+    }
 
     @ConfigSerializable
     public record ConnectingMessages(
@@ -43,7 +47,8 @@ public record MessageModel(
             Component invalidTarget,
             Component advice,
             String invalidDistance
-    ) {}
+    ) {
+    }
 
     @ConfigSerializable
     public record ToolButtonMessages(
@@ -53,7 +58,8 @@ public record MessageModel(
             Component retrieved,
             Component retrievalFailedFullInv,
             Component retrievalFailedDuplicate
-    ) {}
+    ) {
+    }
 
     @ConfigSerializable
     public record CollectorMessages(
@@ -63,16 +69,21 @@ public record MessageModel(
             CollectorUpgradeMessages upgrade,
             CollectorLimitMessages limit,
             MenuMessages menu
-    ) {}
+    ) {
+    }
 
     @ConfigSerializable
-    public record CollectorUpgradeMessages(Component unavailable, Component unavailableConfig, String success) {}
+    public record CollectorUpgradeMessages(Component unavailable, Component unavailableConfig, String success) {
+    }
 
     @ConfigSerializable
-    public record CollectorLimitMessages(Component maxCollectorsChunk, Component maxCollectorsPlayer) {}
+    public record CollectorLimitMessages(Component maxCollectorsChunk, Component maxCollectorsPlayer) {
+    }
 
     @ConfigSerializable
-    public record MenuMessages(MainMenuMessages mainMenu, FilterMenuMessages filterMenu, ManageMenuMessages manageMenu, SharedMessages shared) {}
+    public record MenuMessages(MainMenuMessages mainMenu, FilterMenuMessages filterMenu, ManageMenuMessages manageMenu,
+                               SharedMessages shared) {
+    }
 
     @ConfigSerializable
     public record MainMenuMessages(
@@ -85,29 +96,38 @@ public record MessageModel(
             ButtonMessages statusButton,
             ButtonMessages teleportButton,
             ButtonMessages redstoneButton
-    ) {}
+    ) {
+    }
 
     @ConfigSerializable
-    public record RenameButtonMessages(Component title, List<String> lore, String success) {}
+    public record RenameButtonMessages(Component title, List<String> lore, String success) {
+    }
 
     @ConfigSerializable
-    public record UpgradeButtonMessages(Component title, Component titleMax, List<String> lore) {}
+    public record UpgradeButtonMessages(Component title, Component titleMax, List<String> lore) {
+    }
 
     @ConfigSerializable
-    public record FilterMenuMessages(String title, ButtonMessages modeButton, Component invalidFilterItem, Component filterIsFull) {}
+    public record FilterMenuMessages(String title, ButtonMessages modeButton, Component invalidFilterItem,
+                                     Component filterIsFull) {
+    }
 
     @ConfigSerializable
-    public record ManageMenuMessages(String title, ManageCollectorButtonMessages manageCollectorButton) {}
+    public record ManageMenuMessages(String title, ManageCollectorButtonMessages manageCollectorButton) {
+    }
 
     @ConfigSerializable
-    public record ManageCollectorButtonMessages(String title, List<String> lore, String failedFull) {}
+    public record ManageCollectorButtonMessages(String title, List<String> lore, String failedFull) {
+    }
 
     @ConfigSerializable
-    public record SharedMessages(ButtonMessages refreshButton) {}
+    public record SharedMessages(ButtonMessages refreshButton) {
+    }
 
     // For buttons with just title/lore
     @ConfigSerializable
-    public record ButtonMessages(String title, List<String> lore) {}
+    public record ButtonMessages(String title, List<String> lore) {
+    }
 
     @ConfigSerializable
     public record TrustMessages(
@@ -118,5 +138,6 @@ public record MessageModel(
             String trustSuccess,
             String trustRemovedSuccess,
             Component trustResetSuccess
-    ) {}
+    ) {
+    }
 }

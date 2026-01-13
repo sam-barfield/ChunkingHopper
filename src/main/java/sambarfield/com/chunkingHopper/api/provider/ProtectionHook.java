@@ -10,7 +10,8 @@ import sambarfield.com.chunkingHopper.core.model.Result;
  */
 public interface ProtectionHook {
 
-    default void initialize(ChunkingHopper plugin) {}
+    default void initialize(ChunkingHopper plugin) {
+    }
 
     Result canAccess(Player player, Location location);
 
@@ -23,7 +24,7 @@ public interface ProtectionHook {
     /**
      * @param location The location to check
      * @return true if this hook has a specific privilege system (like an island)
-     *         at this specific location.
+     * at this specific location.
      */
     default boolean isSpecificAt(Location location) {
         return false;

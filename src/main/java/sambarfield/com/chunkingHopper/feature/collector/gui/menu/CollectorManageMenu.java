@@ -68,10 +68,10 @@ public class CollectorManageMenu extends BaseGui {
             }
 
             gui.addItem(
-                ItemBuilder.from(collector.isFullOnLastPickup() ? Material.FURNACE_MINECART : Material.HOPPER_MINECART)
-                    .name(configService.parse(configService.getMessages().collector().menu().manageMenu().manageCollectorButton().title(), Placeholder.unparsed("collector_name", collector.getName())))
-                    .lore(configService.parseList(lore, placeholders))
-                    .asGuiItem(event -> menuService.openMainMenu(ctx.forCollector(collector)))
+                    ItemBuilder.from(collector.isFullOnLastPickup() ? Material.FURNACE_MINECART : Material.HOPPER_MINECART)
+                            .name(configService.parse(configService.getMessages().collector().menu().manageMenu().manageCollectorButton().title(), Placeholder.unparsed("collector_name", collector.getName())))
+                            .lore(configService.parseList(lore, placeholders))
+                            .asGuiItem(event -> menuService.openMainMenu(ctx.forCollector(collector)))
             );
         }
     }
@@ -87,30 +87,30 @@ public class CollectorManageMenu extends BaseGui {
 
         // Previous page
         gui.setItem(6, 3, ItemBuilder.from(Material.PAPER)
-            .name(Component.text("Previous").color(NamedTextColor.WHITE).decoration(TextDecoration.ITALIC, false))
-            .lore(Component.text("Page " + gui.getPrevPageNum()).color(NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false))
-            .asGuiItem(event -> {
-                if (gui.previous()) {
-                    addNavigation(gui);
-                    gui.update();
-                }
-            }));
+                .name(Component.text("Previous").color(NamedTextColor.WHITE).decoration(TextDecoration.ITALIC, false))
+                .lore(Component.text("Page " + gui.getPrevPageNum()).color(NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false))
+                .asGuiItem(event -> {
+                    if (gui.previous()) {
+                        addNavigation(gui);
+                        gui.update();
+                    }
+                }));
 
         // Page number
         gui.setItem(6, 5, ItemBuilder.from(Material.BOOK)
-            .name(Component.text("Page " + gui.getCurrentPageNum() + "/" + Math.max(1, gui.getPagesNum())).color(NamedTextColor.WHITE).decoration(TextDecoration.ITALIC, false))
-            .lore(Component.text(gui.getPageItems().size() + " items").color(NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false))
-            .asGuiItem());
+                .name(Component.text("Page " + gui.getCurrentPageNum() + "/" + Math.max(1, gui.getPagesNum())).color(NamedTextColor.WHITE).decoration(TextDecoration.ITALIC, false))
+                .lore(Component.text(gui.getPageItems().size() + " items").color(NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false))
+                .asGuiItem());
 
         // Next page
         gui.setItem(6, 7, ItemBuilder.from(Material.PAPER)
-            .name(Component.text("Next").color(NamedTextColor.WHITE).decoration(TextDecoration.ITALIC, false))
-            .lore(Component.text("Page " + gui.getNextPageNum()).color(NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false))
-            .asGuiItem(event -> {
-                if (gui.next()) {
-                    addNavigation(gui);
-                    gui.update();
-                }
-            }));
+                .name(Component.text("Next").color(NamedTextColor.WHITE).decoration(TextDecoration.ITALIC, false))
+                .lore(Component.text("Page " + gui.getNextPageNum()).color(NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false))
+                .asGuiItem(event -> {
+                    if (gui.next()) {
+                        addNavigation(gui);
+                        gui.update();
+                    }
+                }));
     }
 }

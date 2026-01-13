@@ -12,8 +12,8 @@ public class DatabaseConnection {
     private final ChunkingHopper plugin;
 
     private final ConfigurationService configService;
-    private HikariDataSource dataSource;
     private final Logger logger;
+    private HikariDataSource dataSource;
 
     public DatabaseConnection(ChunkingHopper plugin, ConfigurationService configService, Logger logger) {
         this.plugin = plugin;

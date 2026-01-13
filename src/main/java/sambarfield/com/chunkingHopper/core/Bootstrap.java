@@ -7,16 +7,16 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.HandlerList;
 import org.bukkit.plugin.PluginManager;
 import sambarfield.com.chunkingHopper.feature.admin.command.MainCommand;
+import sambarfield.com.chunkingHopper.feature.collector.gui.CollectorMenuService;
 import sambarfield.com.chunkingHopper.feature.collector.item.CollectorItem;
 import sambarfield.com.chunkingHopper.feature.collector.listener.InteractionListener;
-import sambarfield.com.chunkingHopper.feature.collector.gui.CollectorMenuService;
 import sambarfield.com.chunkingHopper.feature.collector.persistence.CollectorRepository;
 import sambarfield.com.chunkingHopper.feature.collector.service.CollectionEngine;
 import sambarfield.com.chunkingHopper.feature.collector.service.CollectorIndex;
 import sambarfield.com.chunkingHopper.feature.collector.service.CollectorService;
+import sambarfield.com.chunkingHopper.feature.effects.VisualisationService;
 import sambarfield.com.chunkingHopper.feature.linking.item.LinkerItem;
 import sambarfield.com.chunkingHopper.feature.linking.service.LinkerService;
-import sambarfield.com.chunkingHopper.feature.effects.VisualisationService;
 import sambarfield.com.chunkingHopper.feature.trust.TrustService;
 import sambarfield.com.chunkingHopper.feature.trust.persistence.TrustRepository;
 import sambarfield.com.chunkingHopper.infra.config.ConfigurationService;
@@ -43,6 +43,10 @@ public class Bootstrap {
         this.plugin = plugin;
     }
 
+    public static void handleOnLoad() {
+        HookManager.handleOnLoadHooks();
+    }
+
     public void initialize() {
         // Infra
         this.configService = new ConfigurationService(plugin);
@@ -59,10 +63,6 @@ public class Bootstrap {
 
         plugin.getLogger().info("Chunking Hopper initialized.");
 
-    }
-
-    public static void handleOnLoad() {
-        HookManager.handleOnLoadHooks();
     }
 
     private void startSystems() {

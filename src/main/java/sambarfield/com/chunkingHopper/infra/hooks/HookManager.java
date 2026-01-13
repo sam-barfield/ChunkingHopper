@@ -36,16 +36,16 @@ public class HookManager implements Listener {
         pm.registerEvents(this, plugin);
     }
 
-    @EventHandler(ignoreCancelled = true)
-    public void onPluginEnable(PluginEnableEvent event) {
-        String pluginName = event.getPlugin().getName();
-        registerHookByName(pluginName);
-    }
-
     // Some hooks need to run code before their respective plugins are enabled,
     // like updating a register
     public static void handleOnLoadHooks() {
         WorldGuardProtection.registerFlag();
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onPluginEnable(PluginEnableEvent event) {
+        String pluginName = event.getPlugin().getName();
+        registerHookByName(pluginName);
     }
 
     private void checkAndRegisterAll(PluginManager pm) {

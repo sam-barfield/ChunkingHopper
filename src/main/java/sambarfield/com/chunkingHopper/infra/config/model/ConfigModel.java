@@ -10,7 +10,8 @@ public record ConfigModel(
         VisualisationSettings visualisation
 ) {
     @ConfigSerializable
-    public record DatabaseSettings(String host, int port, String database, String username, String password) {}
+    public record DatabaseSettings(String host, int port, String database, String username, String password) {
+    }
 
     @ConfigSerializable
     public record CollectorSettings(
@@ -18,23 +19,30 @@ public record ConfigModel(
             UpgradeSettings upgrades,
             ScannerSettings scanner,
             LimitSettings limits
-    ) {}
+    ) {
+    }
 
     @ConfigSerializable
-    public record UpgradeSettings(boolean allowUpgrades, int upgradeCreditCost) {}
+    public record UpgradeSettings(boolean allowUpgrades, int upgradeCreditCost) {
+    }
 
     @ConfigSerializable
-    public record ScannerSettings(int itemAgeDelayTicks, int intervalTicks) {}
+    public record ScannerSettings(int itemAgeDelayTicks, int intervalTicks) {
+    }
 
     @ConfigSerializable
-    public record VisualisationSettings(boolean allowCollectorVisualisation, int intervalTicks) {}
+    public record VisualisationSettings(boolean allowCollectorVisualisation, int intervalTicks) {
+    }
 
     @ConfigSerializable
-    public record LimitSettings(int maxCollectorsPerChunk, int defaultCollectorsLimit) {}
+    public record LimitSettings(int maxCollectorsPerChunk, int defaultCollectorsLimit) {
+    }
 
     @ConfigSerializable
-    public record LinkingSettings(LinkingLimitSettings limits) {}
+    public record LinkingSettings(LinkingLimitSettings limits) {
+    }
 
     @ConfigSerializable
-    public record LinkingLimitSettings(boolean allowLinkerRetrieval, int maxStorageLinkDistance) {}
+    public record LinkingLimitSettings(boolean allowLinkerRetrieval, int maxStorageLinkDistance) {
+    }
 }
