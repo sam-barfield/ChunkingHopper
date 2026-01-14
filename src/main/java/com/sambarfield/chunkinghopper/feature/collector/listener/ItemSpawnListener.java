@@ -96,13 +96,16 @@ public class ItemSpawnListener implements Listener {
                 .toList();
 
         Location deathLoc = event.getStack().getLocation();
-
+        int xpDrop = event.calculateFinalEntityDrops().getExperience();
         event.getEntityDrops().clear();
 
         Bukkit.getScheduler().runTask(plugin, () -> {
             // Drop experience normally
-            ExperienceOrb xp = deathLoc.getWorld().spawn(deathLoc, ExperienceOrb.class);
-            xp.setExperience(event.calculateFinalEntityDrops().getExperience());
+            if (xpDrop > 0) {
+                deathLoc.getWorld().spawn(deathLoc, ExperienceOrb.class, orb -> {
+                    orb.setExperience(xpDrop);
+                });
+            }
 
             for (ItemStack stack : drops) {
                 CollectorResult result = collectorService.processItemStack(stack, deathLoc);
