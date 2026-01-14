@@ -3,6 +3,7 @@ package com.sambarfield.chunkinghopper.feature.collector.listener;
 import dev.rosewood.rosestacker.event.EntityStackMultipleDeathEvent;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.entity.ExperienceOrb;
 import org.bukkit.entity.Item;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -99,6 +100,10 @@ public class ItemSpawnListener implements Listener {
         event.getEntityDrops().clear();
 
         Bukkit.getScheduler().runTask(plugin, () -> {
+            // Drop experience normally
+            ExperienceOrb xp = deathLoc.getWorld().spawn(deathLoc, ExperienceOrb.class);
+            xp.setExperience(event.calculateFinalEntityDrops().getExperience());
+
             for (ItemStack stack : drops) {
                 CollectorResult result = collectorService.processItemStack(stack, deathLoc);
 
