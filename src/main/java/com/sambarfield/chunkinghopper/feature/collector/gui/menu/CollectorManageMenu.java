@@ -24,6 +24,7 @@ import com.sambarfield.chunkinghopper.feature.collector.service.CollectorService
 import com.sambarfield.chunkinghopper.infra.config.ConfigurationService;
 import com.sambarfield.chunkinghopper.infra.gui.BaseGui;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
@@ -69,7 +70,7 @@ public class CollectorManageMenu extends BaseGui {
                     )
             };
 
-            List<String> lore = configService.getMessages().collector().menu().manageMenu().manageCollectorButton().lore();
+            List<String> lore = new ArrayList<>(configService.getMessages().collector().menu().manageMenu().manageCollectorButton().lore());
             if (collector.isFullOnLastPickup()) {
                 lore.add(configService.getMessages().collector().menu().manageMenu().manageCollectorButton().failedFull());
             }
